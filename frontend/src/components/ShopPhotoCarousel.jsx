@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const SHOP_IMAGES = [
-  { src: '/images/shop-image-1.jpg', alt: 'RDS Computer Shop 1' },
-  { src: '/images/shop-image-2.jpg', alt: 'RDS Computer Shop 2' },
+  { src: '/images/shop image 1.jpg', alt: 'RDS Computer Shop 1' },
+  { src: '/images/shop-image 2.jpg', alt: 'RDS Computer Shop 2' },
   { src: '/images/shop-image-3.jpg', alt: 'RDS Computer Shop 3' },
   { src: '/images/shop-image-4.jpg', alt: 'RDS Computer Shop 4' },
   { src: '/images/shop-image-5.jpg', alt: 'RDS Computer Shop 5' },
