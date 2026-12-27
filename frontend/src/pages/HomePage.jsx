@@ -85,7 +85,7 @@ export default function HomePage() {
       <HeroSection />
 
       {/* Category Showcase */}
-      <section id="categories" className="container-rds py-16 sm:py-20">
+      <section id="categories" className="container-rds scroll-mt-24 py-16 sm:py-20">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-400">
