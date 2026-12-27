@@ -28,12 +28,12 @@ export default function HeroSection() {
             <span>{t('hero.badge')}</span>
           </div>
 
-          <h1 className="mt-5 font-display text-[1.9rem] font-extrabold leading-[1.08] tracking-tight text-white sm:mt-6 sm:text-5xl lg:text-6xl">
+          <h1 className="mt-5 font-display text-[clamp(1.85rem,4.4vw,3.75rem)] font-extrabold leading-[1.1] tracking-tight text-white sm:mt-6">
             {t('hero.titlePart1')}{' '}
             <span className="text-gradient-electric block sm:inline">{t('hero.titlePart2')}</span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-5 max-w-xl text-[clamp(0.95rem,1.4vw,1.125rem)] leading-relaxed text-slate-300">
             {t('hero.subtitle')}
           </p>
 
