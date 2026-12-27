@@ -139,7 +139,9 @@ export default function Navbar() {
         }`}
       >
         <div className="container-rds flex h-[70px] items-center justify-between gap-2 sm:h-[74px] sm:gap-4">
-          <Brand />
+          <div className="min-w-0 flex-1 lg:flex-initial">
+            <Brand />
+          </div>
 
           {/* Desktop Nav */}
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
@@ -249,11 +251,11 @@ export default function Navbar() {
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-slate-300 transition-all hover:border-cyan-400/40 hover:bg-white/10 hover:text-white"
+              className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-all hover:border-cyan-400/40 hover:bg-white/10 hover:text-white sm:h-10 sm:w-auto sm:px-3"
               aria-label="Open product search"
             >
               <Search size={17} />
@@ -263,13 +265,13 @@ export default function Navbar() {
               </kbd>
             </button>
 
-            <div className="hidden sm:block">
+            <div className="hidden lg:block">
               <WhatsAppButton compact />
             </div>
 
             <Link
               to="/admin/login"
-              className="hidden rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-slate-400 transition-colors hover:border-white/20 hover:text-white md:inline-flex"
+              className="hidden rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-slate-400 transition-colors hover:border-white/20 hover:text-white lg:inline-flex"
             >
               {t('nav.admin')}
             </Link>
@@ -281,15 +283,15 @@ export default function Navbar() {
                 onClick={() => setLangOpen((o) => !o)}
                 aria-expanded={langOpen}
                 aria-label="Select website language"
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-white/10 hover:text-white sm:px-3"
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-white/10 hover:text-white sm:h-10 sm:gap-1.5 sm:px-3"
               >
-                <Languages size={15} className="text-cyan-400" />
-                <span className="hidden min-[380px]:inline">
+                <Languages size={15} className="shrink-0 text-cyan-400" />
+                <span className="hidden min-[375px]:inline">
                   {language === 'hinglish' ? 'Hinglish' : 'English'}
                 </span>
                 <ChevronDown
                   size={13}
-                  className={`text-slate-400 transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}
+                  className={`shrink-0 text-slate-400 transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}
                 />
               </button>
 
@@ -334,15 +336,16 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
-              className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-200 lg:hidden"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:border-cyan-400/50 sm:h-10 sm:w-10 lg:hidden"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
             >
               {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile & Tablet Drawer */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
@@ -350,7 +353,7 @@ export default function Navbar() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.22 }}
-              className="overflow-hidden border-t border-white/10 bg-[#060d20]/95 backdrop-blur-2xl lg:hidden"
+              className="max-h-[calc(100dvh-70px)] overflow-y-auto border-t border-white/10 bg-[#060d20]/98 backdrop-blur-2xl lg:hidden"
             >
               <div className="container-rds flex flex-col gap-1 py-4">
                 {navLinks.map((item) => (
