@@ -17,7 +17,13 @@ export default function ProductCard({ product }) {
     : 0;
 
   function handleMouseMove(e) {
-    if (!cardRef.current || window.matchMedia('(pointer: coarse)').matches) return;
+    if (
+      !cardRef.current ||
+      window.innerWidth < 1024 ||
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
+      return;
+    }
     const rect = cardRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
@@ -101,13 +107,13 @@ export default function ProductCard({ product }) {
 
       {/* Body */}
       <div className="relative z-20 flex flex-1 flex-col p-4">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-cyan-400/90">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-cyan-400/90">
           <Tag size={12} />
           <span className="truncate">{product.category?.name || 'Hardware'}</span>
         </div>
 
         <Link to={`/products/${product._id}`} className="mt-2 block">
-          <h3 className="line-clamp-2 min-h-[2.75rem] font-display text-[15px] font-bold leading-snug text-white transition-colors group-hover:text-cyan-200">
+          <h3 className="line-clamp-2 min-h-[2.75rem] font-display text-[15px] font-bold leading-snug text-white transition-colors group-hover:text-cyan-200 sm:text-base">
             {product.name}
           </h3>
         </Link>
@@ -118,7 +124,7 @@ export default function ProductCard({ product }) {
 
         <div className="mt-auto pt-4">
           <div className="flex items-baseline gap-2">
-            <strong className="font-display text-xl font-extrabold text-white">
+            <strong className="font-display text-lg font-extrabold text-white sm:text-xl">
               ₹{Number(product.price).toLocaleString('en-IN')}
             </strong>
             {hasDiscount && (
@@ -128,7 +134,10 @@ export default function ProductCard({ product }) {
             )}
           </div>
 
-          <div className="mt-3.5 flex items-center gap-2">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative z-30 mt-3.5 flex items-center gap-2"
+          >
             {inStock ? (
               <WhatsAppButton product={product} compact className="flex-1" label={t('action.whatsapp')} />
             ) : (
