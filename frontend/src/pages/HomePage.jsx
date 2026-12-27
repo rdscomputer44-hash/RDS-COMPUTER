@@ -226,8 +226,8 @@ export default function HomePage() {
           className="relative overflow-hidden rounded-3xl border border-cyan-400/20 bg-gradient-to-r from-[#0a1836] via-[#0e224d] to-[#081530] p-6 shadow-glow sm:p-10"
         >
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-cyan-400/15 blur-3xl" />
-          <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
-            <div className="flex items-start gap-4">
+          <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center lg:gap-8">
+            <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row">
               {businessProfile?.businessLogoUrl ? (
                 <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/15 bg-[#040814]/80 p-1.5 shadow-glow-blue">
                   <img
@@ -241,11 +241,11 @@ export default function HomePage() {
                   <Headphones size={26} />
                 </span>
               )}
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-300">
                   {t('home.connectEyebrow')}
                 </span>
-                <h2 className="mt-1 font-display text-2xl font-extrabold text-white">
+                <h2 className="mt-1 break-words font-display text-xl font-extrabold text-white sm:text-2xl">
                   {businessProfile?.tagline || t('home.connectDefaultTitle')}
                 </h2>
                 <p className="mt-1.5 max-w-xl text-sm text-slate-300">
@@ -271,7 +271,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
+            <div className="grid grid-cols-1 gap-2.5 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center lg:justify-end">
               <WhatsAppButton label={t('action.whatsapp')} hideIfEmpty />
               {phone && (
                 <a
