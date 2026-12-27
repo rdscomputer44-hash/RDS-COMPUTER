@@ -460,7 +460,7 @@ export default function ProductFormPage() {
               <div
                 role="listbox"
                 aria-label="Product categories"
-                className="absolute right-0 left-0 z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-white/15 bg-[#070f24] p-1.5 shadow-2xl backdrop-blur-xl"
+                className="absolute right-0 left-0 z-40 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-white/15 bg-[#070f24] p-1.5 shadow-2xl backdrop-blur-xl"
               >
                 {categories.length === 0 ? (
                   <div className="px-3 py-2.5 text-[11px] text-slate-400">
