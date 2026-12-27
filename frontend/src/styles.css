@@ -26,13 +26,21 @@
     overflow-x: clip;
     background-color: #040814;
     color: #e2e8f0;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, -apple-system, sans-serif;
     letter-spacing: -0.025em;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    overflow-wrap: break-word;
   }
 
   button, a {
