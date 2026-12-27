@@ -415,7 +415,7 @@ export default function ProductFormPage() {
           </label>
 
           {/* Custom Category Dropdown with Inline Create & Delete */}
-          <div className="relative block text-xs font-semibold text-slate-300" ref={dropdownRef}>
+          <div className="relative block min-w-0 text-xs font-semibold text-slate-300" ref={dropdownRef}>
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="product-category-trigger">Category *</label>
               {!creatingCategory && !categoriesLoading && (
@@ -759,11 +759,11 @@ export default function ProductFormPage() {
           </label>
         </div>
 
-        <div className="mt-7 flex flex-wrap justify-end gap-3 border-t border-white/10 pt-5">
-          <Link to="/admin/products" className="btn-ghost-tech py-2.5 text-xs">
+        <div className="mt-7 flex flex-col-reverse gap-3 border-t border-white/10 pt-5 sm:flex-row sm:flex-wrap sm:justify-end">
+          <Link to="/admin/products" className="btn-ghost-tech w-full py-2.5 text-xs sm:w-auto">
             Cancel
           </Link>
-          <button className="btn-primary-tech py-2.5 text-xs" disabled={busy}>
+          <button className="btn-primary-tech w-full py-2.5 text-xs sm:w-auto" disabled={busy}>
             {busy ? 'Saving…' : edit ? 'Save Changes' : 'Create Product'}
           </button>
         </div>
