@@ -16,7 +16,7 @@ export default function Brand({ compact = false }) {
   return (
     <Link
       to="/"
-      className="group inline-flex shrink-0 items-center gap-3 focus:outline-none"
+      className="group inline-flex min-w-0 items-center gap-2.5 focus:outline-none sm:gap-3"
       aria-label={`${businessName} home`}
     >
       {!logoFailed ? (
