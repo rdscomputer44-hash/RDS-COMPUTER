@@ -139,7 +139,7 @@ export default function ProductImageZoom({ src, alt }) {
       {canHoverZoom && zoomActive && src && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-full z-40 ml-6 hidden h-[460px] w-[min(520px,calc(100vw-600px))] overflow-hidden rounded-3xl border border-cyan-400/30 bg-[#050a18] p-2 shadow-[0_24px_60px_rgba(2,6,23,0.9)] lg:block"
+          className="pointer-events-none absolute top-0 left-full z-40 ml-6 hidden h-[460px] w-[min(500px,44vw)] overflow-hidden rounded-3xl border border-cyan-400/30 bg-[#050a18] p-2 shadow-[0_24px_60px_rgba(2,6,23,0.9)] lg:block"
         >
           <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[#040814]">
             <img
