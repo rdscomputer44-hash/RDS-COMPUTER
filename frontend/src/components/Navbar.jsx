@@ -193,35 +193,37 @@ export default function Navbar() {
               <AnimatePresence>
                 {catOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
                     transition={{ duration: 0.16 }}
-                    className="absolute left-0 top-full mt-2 w-[420px] rounded-2xl border border-white/10 bg-[#070f24]/95 p-3 backdrop-blur-2xl shadow-card"
+                    className="absolute left-0 top-full z-50 w-[420px] pt-2"
                   >
-                    <div className="mb-2 flex items-center justify-between px-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">
-                        {t('nav.browseCategories')}
-                      </span>
-                      <Link
-                        to="/products"
-                        onClick={() => setCatOpen(false)}
-                        className="text-xs font-medium text-slate-400 hover:text-white"
-                      >
-                        {t('nav.viewAllArrow')}
-                      </Link>
-                    </div>
-                    <div className="grid grid-cols-2 gap-1">
-                      {categories.map((cat) => (
+                    <div className="rounded-2xl border border-white/10 bg-[#070f24]/95 p-3 backdrop-blur-2xl shadow-card">
+                      <div className="mb-2 flex items-center justify-between px-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">
+                          {t('nav.browseCategories')}
+                        </span>
                         <Link
-                          key={cat._id}
-                          to={`/category/${cat.slug}`}
+                          to="/products"
                           onClick={() => setCatOpen(false)}
-                          className="rounded-xl px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-blue-500/15 hover:text-cyan-200"
+                          className="text-xs font-medium text-slate-400 hover:text-white"
                         >
-                          {cat.name}
+                          {t('nav.viewAllArrow')}
                         </Link>
-                      ))}
+                      </div>
+                      <div className="grid grid-cols-2 gap-1">
+                        {categories.map((cat) => (
+                          <Link
+                            key={cat._id}
+                            to={`/category/${cat.slug}`}
+                            onClick={() => setCatOpen(false)}
+                            className="rounded-xl px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-blue-500/15 hover:text-cyan-200"
+                          >
+                            {cat.name}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   </motion.div>
                 )}
@@ -254,7 +256,11 @@ export default function Navbar() {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => {
+                setMobileOpen(false);
+                setLangOpen(false);
+                setSearchOpen(true);
+              }}
               className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-all hover:border-cyan-400/40 hover:bg-white/10 hover:text-white sm:h-10 sm:w-auto sm:px-3"
               aria-label="Open product search"
             >
@@ -280,7 +286,10 @@ export default function Navbar() {
             <div className="relative" ref={langRef}>
               <button
                 type="button"
-                onClick={() => setLangOpen((o) => !o)}
+                onClick={() => {
+                  setMobileOpen(false);
+                  setLangOpen((o) => !o);
+                }}
                 aria-expanded={langOpen}
                 aria-label="Select website language"
                 className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-white/10 hover:text-white sm:h-10 sm:gap-1.5 sm:px-3"
@@ -335,7 +344,10 @@ export default function Navbar() {
 
             <button
               type="button"
-              onClick={() => setMobileOpen((o) => !o)}
+              onClick={() => {
+                setLangOpen(false);
+                setMobileOpen((o) => !o);
+              }}
               className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:border-cyan-400/50 sm:h-10 sm:w-10 lg:hidden"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
