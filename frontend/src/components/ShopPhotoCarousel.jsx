@@ -2,14 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Store } from 'lucide-react';
 
-// Add, remove, or reorder local shop photos in frontend/public/images/
-export const SHOP_PHOTOS = [
-  { src: '/images/shop-1.jpg', alt: 'RDS COMPUTER showroom interior and laptop display' },
-  { src: '/images/shop-2.jpg', alt: 'RDS COMPUTER desktop systems and custom PCs' },
-  { src: '/images/shop-3.jpg', alt: 'RDS COMPUTER monitors, printers, and peripherals' },
-  { src: '/images/shop-4.jpg', alt: 'RDS COMPUTER service and repair counter' },
-  { src: '/images/shop-5.jpg', alt: 'RDS COMPUTER accessories and storefront' },
-];
+// Add your real shop photos inside frontend/public/images/ and list them here:
+// Example: { src: '/images/shop-1.jpg', alt: 'RDS COMPUTER showroom' }
+export const SHOP_PHOTOS = [];
 
 const AUTOPLAY_INTERVAL_MS = 5000;
 
@@ -25,6 +20,7 @@ export default function ShopPhotoCarousel() {
 
   const goTo = useCallback(
     (nextIndex, dir = 1) => {
+      if (total === 0) return;
       setDirection(dir);
       setIndex(((nextIndex % total) + total) % total);
     },
@@ -50,7 +46,7 @@ export default function ShopPhotoCarousel() {
   }
 
   function handleTouchEnd(e) {
-    if (touchStartX.current === null) return;
+    if (touchStartX.current === null || total <= 1) return;
     const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
     const delta = endX - touchStartX.current;
     touchStartX.current = null;
@@ -64,7 +60,7 @@ export default function ShopPhotoCarousel() {
   }
 
   function handleMouseUp(e) {
-    if (mouseStartX.current === null) return;
+    if (mouseStartX.current === null || total <= 1) return;
     const delta = e.clientX - mouseStartX.current;
     mouseStartX.current = null;
     if (Math.abs(delta) < 50) return;
@@ -72,8 +68,8 @@ export default function ShopPhotoCarousel() {
     else prevSlide();
   }
 
-  const current = SHOP_PHOTOS[index];
-  const isMissing = Boolean(failedMap[current.src]);
+  const current = total > 0 ? SHOP_PHOTOS[index] : null;
+  const isMissing = current ? Boolean(failedMap[current.src]) : true;
 
   return (
     <div
@@ -93,46 +89,57 @@ export default function ShopPhotoCarousel() {
       aria-label="RDS COMPUTER shop photo gallery"
       className="group relative w-full select-none overflow-hidden rounded-3xl border border-white/15 bg-[#070f22] shadow-[0_24px_60px_-15px_rgba(2,6,23,0.85)]"
     >
-      {/* Fixed-ratio stage to prevent layout shift */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#050a18]">
-        <AnimatePresence initial={false} custom={direction} mode="popLayout">
-          <motion.div
-            key={current.src}
-            custom={direction}
-            initial={{ x: direction > 0 ? '100%' : '-100%' }}
-            animate={{ x: '0%' }}
-            exit={{ x: direction > 0 ? '-100%' : '100%' }}
-            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0 h-full w-full"
-          >
-            {!isMissing ? (
-              <img
-                src={current.src}
-                alt={current.alt}
-                onError={() => setFailedMap((prev) => ({ ...prev, [current.src]: true }))}
-                className="h-full w-full object-cover"
-                draggable={false}
-              />
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0b1836] via-[#071128] to-[#040814] p-6 text-center">
-                <div className="grid h-14 w-14 place-items-center rounded-2xl border border-cyan-400/25 bg-cyan-500/10 text-cyan-300 shadow-glow">
-                  <Store size={26} />
+        {total === 0 ? (
+          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0b1836] via-[#071128] to-[#040814] p-6 text-center">
+            <img
+              src="/images/brand-logo.png"
+              alt="RDS COMPUTER"
+              className="h-32 w-32 rounded-2xl object-contain shadow-glow-blue sm:h-44 sm:w-44"
+              draggable={false}
+            />
+            <p className="mt-4 font-display text-base font-bold text-white sm:text-lg">
+              RDS COMPUTER Showroom
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Tech Today · Better Tomorrow
+            </p>
+          </div>
+        ) : (
+          <AnimatePresence initial={false} custom={direction} mode="popLayout">
+            <motion.div
+              key={current.src}
+              custom={direction}
+              initial={{ x: direction > 0 ? '100%' : '-100%' }}
+              animate={{ x: '0%' }}
+              exit={{ x: direction > 0 ? '-100%' : '100%' }}
+              transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-0 h-full w-full"
+            >
+              {!isMissing ? (
+                <img
+                  src={current.src}
+                  alt={current.alt}
+                  onError={() => setFailedMap((prev) => ({ ...prev, [current.src]: true }))}
+                  className="h-full w-full object-cover"
+                  draggable={false}
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0b1836] via-[#071128] to-[#040814] p-6 text-center">
+                  <div className="grid h-14 w-14 place-items-center rounded-2xl border border-cyan-400/25 bg-cyan-500/10 text-cyan-300 shadow-glow">
+                    <Store size={26} />
+                  </div>
+                  <p className="mt-4 font-display text-base font-bold text-white sm:text-lg">
+                    RDS COMPUTER Showroom
+                  </p>
                 </div>
-                <p className="mt-4 font-display text-base font-bold text-white sm:text-lg">
-                  RDS COMPUTER Showroom
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  Add photo at <code className="text-cyan-300">frontend/public{current.src}</code>
-                </p>
-              </div>
-            )}
+              )}
 
-            {/* Subtle bottom gradient for dot/button legibility */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#040814]/85 via-[#040814]/30 to-transparent" />
-          </motion.div>
-        </AnimatePresence>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#040814]/85 via-[#040814]/30 to-transparent" />
+            </motion.div>
+          </AnimatePresence>
+        )}
 
-        {/* Previous / Next Controls */}
         {total > 1 && (
           <>
             <button
@@ -155,7 +162,6 @@ export default function ShopPhotoCarousel() {
           </>
         )}
 
-        {/* Pagination Dots */}
         {total > 1 && (
           <div className="absolute inset-x-0 bottom-3.5 z-20 flex items-center justify-center gap-2">
             {SHOP_PHOTOS.map((photo, i) => {
