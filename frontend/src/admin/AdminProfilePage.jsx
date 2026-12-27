@@ -418,7 +418,7 @@ export default function AdminProfilePage() {
               onChange={(v) => setField('adminName', v)}
             />
 
-            <div className="block text-xs font-semibold text-slate-300">
+            <div className="block min-w-0 text-xs font-semibold text-slate-300">
               <span>Email Address (Verified Clerk Account)</span>
               <div className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#050a18]/70 px-3.5 py-2.5 text-xs text-slate-300">
                 <span className="truncate">{verifiedEmail || '—'}</span>
