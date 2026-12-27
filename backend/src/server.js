@@ -17,17 +17,34 @@ const app = express();
 if (!process.env.CLERK_SECRET_KEY || !process.env.CLERK_PUBLISHABLE_KEY) {
   throw new Error('CLERK_SECRET_KEY and CLERK_PUBLISHABLE_KEY must be configured in backend/.env.');
 }
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
-  .split(',').map((origin) => origin.trim()).filter(Boolean);
+const configuredOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([
+    ...configuredOrigins,
+    'https://rds-computer.vercel.app',
+    'http://localhost:5173',
+  ])
+);
+
+const corsOptions = {
+  origin(origin, callback) {
+    const normalizedOrigin = typeof origin === 'string' ? origin.replace(/\/+$/, '') : origin;
+    if (!normalizedOrigin || allowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+    callback(Object.assign(new Error('Origin is not allowed by CORS.'), { status: 403 }));
+  },
+  credentials: true,
+};
 
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    callback(Object.assign(new Error('Origin is not allowed by CORS.'), { status: 403 }));
-  }
-}));
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '1mb' }));
 app.use(clerkMiddleware({
   secretKey: process.env.CLERK_SECRET_KEY,
@@ -55,3 +72,4 @@ connectDatabase().then(() => {
   console.error('Unable to start API:', error.message);
   process.exit(1);
 });
+
