@@ -374,7 +374,7 @@ export default function Navbar() {
                     <div className="px-4 pb-2 text-[11px] font-semibold uppercase tracking-wider text-cyan-400">
                       {t('nav.categories')}
                     </div>
-                    <div className="grid grid-cols-2 gap-1 px-2">
+                    <div className="grid grid-cols-1 gap-1 px-2 min-[380px]:grid-cols-2">
                       {categories.slice(0, 12).map((cat) => (
                         <Link
                           key={cat._id}
@@ -431,7 +431,7 @@ export default function Navbar() {
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleSearchKeyDown}
                   placeholder={t('nav.searchPlaceholder')}
-                  className="w-full bg-transparent text-sm text-white placeholder-slate-400 outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-slate-400 outline-none"
                   aria-label="Instant product search"
                 />
                 {query && (
