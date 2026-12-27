@@ -145,9 +145,9 @@ export default function CategoriesAdminPage() {
           <div className="divide-y divide-white/[0.06]">
             {categories.map((category) => (
               <article key={category._id} className="flex items-center justify-between gap-3 py-3">
-                <div>
-                  <div className="text-sm font-semibold text-white">{category.name}</div>
-                  <div className="text-[11px] text-slate-400">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-semibold text-white">{category.name}</div>
+                  <div className="truncate text-[11px] text-slate-400">
                     {category.description || category.slug}
                   </div>
                 </div>
