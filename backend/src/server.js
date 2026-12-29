@@ -56,7 +56,9 @@ app.use((req, res, next) => {
   next();
 });
 app.use('/api', requireTrustedOrigin(allowedOrigins));
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'ok', message: 'Server is running' });
+});
 app.get('/api/business-profile', getPublicBusinessProfile);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
@@ -72,4 +74,3 @@ connectDatabase().then(() => {
   console.error('Unable to start API:', error.message);
   process.exit(1);
 });
-
