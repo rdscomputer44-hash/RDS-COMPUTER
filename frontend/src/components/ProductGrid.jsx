@@ -13,21 +13,21 @@ export default function ProductGrid({ products, loading, error, skeletonCount = 
 
   if (error) {
     return (
-      <div className="glass-card flex min-h-[240px] flex-col items-center justify-center rounded-2xl p-8 text-center">
-        <PackageSearch size={36} className="text-rose-400" />
-        <h3 className="mt-3 font-display text-lg font-bold text-white">{t('grid.loadErrorTitle')}</h3>
-        <p className="mt-1 max-w-md text-sm text-slate-400">{error}</p>
+      <div className="flex min-h-[240px] flex-col items-center justify-center border border-white/10 bg-[#18181B]/40 p-8 text-center">
+        <PackageSearch size={32} className="text-rose-400" />
+        <h3 className="mt-3 font-display text-lg font-semibold text-white">{t('grid.loadErrorTitle')}</h3>
+        <p className="mt-1 max-w-md text-sm text-[#B8BCC5]">{error}</p>
       </div>
     );
   }
 
   if (!products?.length) {
     return (
-      <div className="glass-card flex min-h-[240px] flex-col items-center justify-center rounded-2xl p-8 text-center">
-        <PackageSearch size={36} className="text-cyan-400" />
-        <h3 className="mt-3 font-display text-lg font-bold text-white">{t('grid.emptyTitle')}</h3>
-        <p className="mt-1 max-w-md text-sm text-slate-400">{t('grid.emptyDesc')}</p>
-        <Link to="/products" className="btn-ghost-tech mt-5 text-xs">
+      <div className="flex min-h-[240px] flex-col items-center justify-center border border-white/10 bg-[#18181B]/40 p-8 text-center">
+        <PackageSearch size={32} className="text-[#FF5C16]" />
+        <h3 className="mt-3 font-display text-lg font-semibold text-white">{t('grid.emptyTitle')}</h3>
+        <p className="mt-1 max-w-md text-sm text-[#B8BCC5]">{t('grid.emptyDesc')}</p>
+        <Link to="/products" className="btn-luxury-outline mt-5 !py-2.5 !text-xs">
           {t('home.viewProducts')}
         </Link>
       </div>

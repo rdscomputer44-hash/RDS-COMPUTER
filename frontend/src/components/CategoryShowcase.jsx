@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
   Camera,
@@ -17,57 +16,70 @@ import {
 import { Link } from 'react-router-dom';
 import { CategorySkeletonGrid } from './RdsLoader.jsx';
 
-function getCategoryVisual(slug = '', name = '') {
+function getCategoryIcon(slug = '', name = '') {
   const key = `${slug} ${name}`.toLowerCase();
-  if (key.includes('laptop')) return { Icon: Laptop, accent: 'from-blue-500/25 to-cyan-500/20 text-cyan-300' };
-  if (key.includes('desktop')) return { Icon: MonitorSpeaker, accent: 'from-indigo-500/25 to-blue-500/20 text-blue-300' };
-  if (key.includes('cpu') || key.includes('processor')) return { Icon: Cpu, accent: 'from-cyan-500/25 to-teal-500/20 text-cyan-300' };
-  if (key.includes('keyboard')) return { Icon: Keyboard, accent: 'from-violet-500/25 to-blue-500/20 text-violet-300' };
-  if (key.includes('mouse')) return { Icon: Mouse, accent: 'from-sky-500/25 to-indigo-500/20 text-sky-300' };
-  if (key.includes('monitor')) return { Icon: Monitor, accent: 'from-blue-600/25 to-cyan-400/20 text-cyan-200' };
-  if (key.includes('printer')) return { Icon: Printer, accent: 'from-emerald-500/25 to-cyan-500/20 text-emerald-300' };
-  if (key.includes('cctv') || key.includes('camera')) return { Icon: Camera, accent: 'from-rose-500/20 to-violet-500/20 text-rose-300' };
-  if (key.includes('speaker')) return { Icon: Speaker, accent: 'from-amber-500/20 to-orange-500/20 text-amber-300' };
-  if (key.includes('headphone')) return { Icon: Headphones, accent: 'from-purple-500/25 to-pink-500/20 text-purple-300' };
-  if (key.includes('accessor')) return { Icon: Wrench, accent: 'from-cyan-500/25 to-blue-500/20 text-cyan-300' };
-  return { Icon: Package, accent: 'from-slate-500/25 to-blue-500/20 text-slate-200' };
+  if (key.includes('laptop')) return Laptop;
+  if (key.includes('desktop')) return MonitorSpeaker;
+  if (key.includes('cpu') || key.includes('processor')) return Cpu;
+  if (key.includes('keyboard')) return Keyboard;
+  if (key.includes('mouse')) return Mouse;
+  if (key.includes('monitor')) return Monitor;
+  if (key.includes('printer')) return Printer;
+  if (key.includes('cctv') || key.includes('camera')) return Camera;
+  if (key.includes('speaker')) return Speaker;
+  if (key.includes('headphone')) return Headphones;
+  if (key.includes('accessor')) return Wrench;
+  return Package;
 }
 
-export default function CategoryShowcase({ categories, loading }) {
+export default function CategoryShowcase({ categories, loading, tone = 'ivory' }) {
   if (loading) return <CategorySkeletonGrid count={8} />;
 
+  const isIvory = tone === 'ivory';
+
   return (
-    <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-3.5 lg:grid-cols-4">
+    <div
+      className={`grid grid-cols-1 gap-px min-[420px]:grid-cols-2 lg:grid-cols-4 ${
+        isIvory ? 'border border-[#0A0A0B]/15 bg-[#0A0A0B]/15' : 'border border-white/10 bg-white/10'
+      }`}
+    >
       {categories.map((category, idx) => {
-        const { Icon, accent } = getCategoryVisual(category.slug, category.name);
+        const Icon = getCategoryIcon(category.slug, category.name);
         return (
-          <motion.div
+          <Link
             key={category._id}
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.35, delay: Math.min(idx * 0.03, 0.25) }}
+            to={`/category/${category.slug}`}
+            className={`category-reveal-item group relative flex items-center justify-between gap-4 p-6 transition-colors duration-300 ${
+              isIvory
+                ? 'bg-[#F5F2EB] text-[#0A0A0B] hover:bg-[#0A0A0B] hover:text-white'
+                : 'bg-[#0A0A0B] text-white hover:bg-[#18181B]'
+            }`}
           >
-            <Link
-              to={`/category/${category.slug}`}
-              className="group relative flex h-full items-center gap-3.5 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a132a]/80 p-4 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-[#0f1d3d]/90 hover:shadow-glow"
-            >
+            <div className="flex min-w-0 items-center gap-4">
               <span
-                className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${accent} border border-white/10 transition-transform duration-300 group-hover:scale-110`}
+                className={`grid h-11 w-11 shrink-0 place-items-center border transition-colors duration-300 ${
+                  isIvory
+                    ? 'border-[#0A0A0B]/15 text-[#0A0A0B] group-hover:border-[#FF5C16] group-hover:text-[#FF5C16]'
+                    : 'border-white/15 text-[#B8BCC5] group-hover:border-[#FF5C16] group-hover:text-[#FF5C16]'
+                }`}
               >
-                <Icon size={22} />
+                <Icon size={20} strokeWidth={1.75} />
               </span>
-              <div className="min-w-0 flex-1">
-                <div className="truncate font-display text-sm font-bold text-white transition-colors group-hover:text-cyan-200">
+              <div className="min-w-0">
+                <div className="font-mono text-[10px] uppercase tracking-[0.16em] opacity-50">
+                  {String(idx + 1).padStart(2, '0')}
+                </div>
+                <div className="mt-0.5 truncate font-display text-base font-semibold tracking-tight">
                   {category.name}
                 </div>
               </div>
-              <ArrowUpRight
-                size={16}
-                className="shrink-0 text-slate-500 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cyan-300"
-              />
-            </Link>
-          </motion.div>
+            </div>
+
+            <ArrowUpRight
+              size={18}
+              className="shrink-0 opacity-40 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF5C16] group-hover:opacity-100"
+            />
+          </Link>
         );
       })}
     </div>

@@ -9,6 +9,8 @@ import { LanguageProvider } from './context/LanguageContext.jsx';
 import AdminRoute from './admin/AdminRoute.jsx';
 import AdminAuthProvider from './admin/AdminAuthProvider.jsx';
 
+import { useLenisScroll } from './utils/gsapSetup.js';
+
 const HomePage = lazy(() => import('./pages/HomePage.jsx'));
 const ProductsPage = lazy(() => import('./pages/ProductsPage.jsx'));
 const ProductDetailsPage = lazy(() => import('./pages/ProductDetailsPage.jsx'));
@@ -34,15 +36,17 @@ function ScrollToTop() {
 
 function PageFallback() {
   return (
-    <div className="min-h-[75vh] bg-[#040814] pt-28">
+    <div className="min-h-[75vh] bg-[#0A0A0B] pt-28">
       <RdsBrandLoader label="Loading showroom..." />
     </div>
   );
 }
 
 function StoreLayout({ children }) {
+  useLenisScroll(true);
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#040814] text-slate-100">
+    <div className="flex min-h-screen flex-col bg-[#0A0A0B] text-white">
       <Navbar />
       <div className="flex-1">
         <Suspense fallback={<PageFallback />}>{children}</Suspense>

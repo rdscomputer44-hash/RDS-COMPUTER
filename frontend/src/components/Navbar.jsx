@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown, Languages, Menu, Search, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, Languages, Menu, Search, X } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import Brand from './Brand.jsx';
 import WhatsAppButton from './WhatsAppButton.jsx';
@@ -33,7 +33,7 @@ export default function Navbar() {
   const langRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 28);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -53,7 +53,6 @@ export default function Navbar() {
     }
   }, [searchOpen]);
 
-  // Global Cmd/Ctrl+K shortcut to open search
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -79,7 +78,6 @@ export default function Navbar() {
     };
   }, []);
 
-  // Debounced instant search against real backend
   useEffect(() => {
     const trimmed = query.trim();
     if (!trimmed) {
@@ -134,39 +132,53 @@ export default function Navbar() {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
           scrolled
-            ? 'border-b border-white/10 bg-[#040814]/85 backdrop-blur-xl shadow-[0_10px_35px_rgba(2,6,23,0.65)]'
-            : 'border-b border-white/[0.04] bg-[#040814]/35 backdrop-blur-md'
+            ? 'border-b border-white/10 bg-[#0A0A0B]/92 backdrop-blur-md'
+            : 'border-b border-white/[0.06] bg-[#0A0A0B]/60 backdrop-blur-sm'
         }`}
       >
-        <div className="container-rds flex h-[70px] items-center justify-between gap-2 sm:h-[74px] sm:gap-4">
+        <div className="container-rds flex h-[64px] items-center justify-between gap-3 sm:h-[70px]">
           <div className="min-w-0 flex-1 lg:flex-initial">
             <Brand />
           </div>
 
-          {/* Desktop Nav */}
+          {/* Center Navigation */}
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
             <NavLink
               to="/"
               end
               className={({ isActive }) =>
-                `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-white/10 text-cyan-300' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                `relative px-4 py-2 text-[13px] font-medium tracking-wide transition-colors ${
+                  isActive ? 'text-white' : 'text-[#B8BCC5] hover:text-white'
                 }`
               }
             >
-              {t('nav.home')}
+              {({ isActive }) => (
+                <>
+                  <span>{t('nav.home')}</span>
+                  {isActive && (
+                    <span className="absolute inset-x-4 bottom-0.5 h-[2px] bg-[#FF5C16]" />
+                  )}
+                </>
+              )}
             </NavLink>
 
             <NavLink
               to="/products"
               onMouseEnter={prefetchStoreData}
               className={({ isActive }) =>
-                `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-white/10 text-cyan-300' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                `relative px-4 py-2 text-[13px] font-medium tracking-wide transition-colors ${
+                  isActive ? 'text-white' : 'text-[#B8BCC5] hover:text-white'
                 }`
               }
             >
-              {t('nav.products')}
+              {({ isActive }) => (
+                <>
+                  <span>{t('nav.products')}</span>
+                  {isActive && (
+                    <span className="absolute inset-x-4 bottom-0.5 h-[2px] bg-[#FF5C16]" />
+                  )}
+                </>
+              )}
             </NavLink>
 
             {/* Categories Dropdown */}
@@ -183,31 +195,31 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setCatOpen((o) => !o)}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium tracking-wide text-[#B8BCC5] transition-colors hover:text-white"
                 aria-expanded={catOpen}
               >
                 <span>{t('nav.categories')}</span>
-                <ChevronDown size={15} className={`transition-transform duration-200 ${catOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={14} className={`transition-transform duration-200 ${catOpen ? 'rotate-180' : ''}`} />
               </button>
 
               <AnimatePresence>
                 {catOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
                     transition={{ duration: 0.16 }}
                     className="absolute left-0 top-full z-50 w-[420px] pt-2"
                   >
-                    <div className="rounded-2xl border border-white/10 bg-[#070f24]/95 p-3 backdrop-blur-2xl shadow-card">
-                      <div className="mb-2 flex items-center justify-between px-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">
+                    <div className="border border-white/15 bg-[#0A0A0B] p-4 shadow-studio">
+                      <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FF5C16]">
                           {t('nav.browseCategories')}
                         </span>
                         <Link
                           to="/products"
                           onClick={() => setCatOpen(false)}
-                          className="text-xs font-medium text-slate-400 hover:text-white"
+                          className="text-xs font-medium text-[#B8BCC5] transition-colors hover:text-white"
                         >
                           {t('nav.viewAllArrow')}
                         </Link>
@@ -218,9 +230,10 @@ export default function Navbar() {
                             key={cat._id}
                             to={`/category/${cat.slug}`}
                             onClick={() => setCatOpen(false)}
-                            className="rounded-xl px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-blue-500/15 hover:text-cyan-200"
+                            className="flex items-center justify-between px-3 py-2 text-xs font-medium text-[#B8BCC5] transition-colors hover:bg-[#18181B] hover:text-white"
                           >
-                            {cat.name}
+                            <span className="truncate">{cat.name}</span>
+                            <ArrowUpRight size={12} className="shrink-0 opacity-50" />
                           </Link>
                         ))}
                       </div>
@@ -233,27 +246,42 @@ export default function Navbar() {
             <NavLink
               to="/about"
               className={({ isActive }) =>
-                `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-white/10 text-cyan-300' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                `relative px-4 py-2 text-[13px] font-medium tracking-wide transition-colors ${
+                  isActive ? 'text-white' : 'text-[#B8BCC5] hover:text-white'
                 }`
               }
             >
-              {t('nav.about')}
+              {({ isActive }) => (
+                <>
+                  <span>{t('nav.about')}</span>
+                  {isActive && (
+                    <span className="absolute inset-x-4 bottom-0.5 h-[2px] bg-[#FF5C16]" />
+                  )}
+                </>
+              )}
             </NavLink>
+
             <NavLink
               to="/contact"
               className={({ isActive }) =>
-                `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-white/10 text-cyan-300' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                `relative px-4 py-2 text-[13px] font-medium tracking-wide transition-colors ${
+                  isActive ? 'text-white' : 'text-[#B8BCC5] hover:text-white'
                 }`
               }
             >
-              {t('nav.contact')}
+              {({ isActive }) => (
+                <>
+                  <span>{t('nav.contact')}</span>
+                  {isActive && (
+                    <span className="absolute inset-x-4 bottom-0.5 h-[2px] bg-[#FF5C16]" />
+                  )}
+                </>
+              )}
             </NavLink>
           </nav>
 
           {/* Right Actions */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -261,13 +289,13 @@ export default function Navbar() {
                 setLangOpen(false);
                 setSearchOpen(true);
               }}
-              className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-all hover:border-cyan-400/40 hover:bg-white/10 hover:text-white sm:h-10 sm:w-auto sm:px-3"
+              className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#18181B] text-[#B8BCC5] transition-colors hover:border-white/35 hover:text-white sm:h-9 sm:w-auto sm:px-3.5"
               aria-label="Open product search"
             >
-              <Search size={17} />
-              <span className="hidden text-xs text-slate-400 xl:inline">{t('nav.search')}</span>
-              <kbd className="hidden rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300 xl:inline">
-                Ctrl K
+              <Search size={15} />
+              <span className="hidden text-xs xl:inline">{t('nav.search')}</span>
+              <kbd className="hidden font-mono text-[10px] text-[#B8BCC5]/70 xl:inline">
+                ⌘K
               </kbd>
             </button>
 
@@ -277,12 +305,12 @@ export default function Navbar() {
 
             <Link
               to="/admin/login"
-              className="hidden rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-slate-400 transition-colors hover:border-white/20 hover:text-white lg:inline-flex"
+              className="hidden h-9 items-center rounded-full border border-white/15 px-3.5 text-xs font-medium text-[#B8BCC5] transition-colors hover:border-white/40 hover:text-white lg:inline-flex"
             >
               {t('nav.admin')}
             </Link>
 
-            {/* Language Translator Dropdown (immediately beside Admin button) */}
+            {/* Language Selector */}
             <div className="relative" ref={langRef}>
               <button
                 type="button"
@@ -292,26 +320,26 @@ export default function Navbar() {
                 }}
                 aria-expanded={langOpen}
                 aria-label="Select website language"
-                className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-white/10 hover:text-white sm:h-10 sm:gap-1.5 sm:px-3"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-[#18181B] px-3 text-xs font-medium text-white transition-colors hover:border-white/35"
               >
-                <Languages size={15} className="shrink-0 text-cyan-400" />
-                <span className="hidden min-[375px]:inline">
+                <Languages size={14} className="shrink-0 text-[#FF5C16]" />
+                <span className="hidden min-[390px]:inline">
                   {language === 'hinglish' ? 'Hinglish' : 'English'}
                 </span>
                 <ChevronDown
-                  size={13}
-                  className={`shrink-0 text-slate-400 transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}
+                  size={12}
+                  className={`shrink-0 text-[#B8BCC5] transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}
                 />
               </button>
 
               <AnimatePresence>
                 {langOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full z-50 mt-2 w-40 overflow-hidden rounded-xl border border-white/15 bg-[#070f24]/95 p-1.5 shadow-2xl backdrop-blur-2xl"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute right-0 top-full z-50 mt-2 w-36 border border-white/15 bg-[#0A0A0B] p-1 shadow-studio"
                   >
                     {[
                       { id: 'en', label: 'English' },
@@ -326,14 +354,14 @@ export default function Navbar() {
                             setLanguage(opt.id);
                             setLangOpen(false);
                           }}
-                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                          className={`flex w-full items-center justify-between px-3 py-2 text-left text-xs font-medium transition-colors ${
                             active
-                              ? 'bg-blue-600/25 text-cyan-300'
-                              : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                              ? 'bg-[#18181B] text-[#FF5C16]'
+                              : 'text-[#B8BCC5] hover:bg-[#18181B] hover:text-white'
                           }`}
                         >
                           <span>{opt.label}</span>
-                          {active && <Check size={14} className="text-cyan-400" />}
+                          {active && <Check size={13} className="text-[#FF5C16]" />}
                         </button>
                       );
                     })}
@@ -348,16 +376,16 @@ export default function Navbar() {
                 setLangOpen(false);
                 setMobileOpen((o) => !o);
               }}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:border-cyan-400/50 sm:h-10 sm:w-10 lg:hidden"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-[#18181B] text-white transition-colors hover:border-white/40 lg:hidden"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
 
-        {/* Mobile & Tablet Drawer */}
+        {/* Mobile Drawer */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
@@ -365,9 +393,9 @@ export default function Navbar() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.22 }}
-              className="max-h-[calc(100dvh-70px)] overflow-y-auto border-t border-white/10 bg-[#060d20]/98 backdrop-blur-2xl lg:hidden"
+              className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/10 bg-[#0A0A0B] lg:hidden"
             >
-              <div className="container-rds flex flex-col gap-1 py-4">
+              <div className="container-rds flex flex-col gap-1 py-5">
                 {navLinks.map((item) => (
                   <NavLink
                     key={item.to}
@@ -375,27 +403,28 @@ export default function Navbar() {
                     end={item.to === '/'}
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
-                      `rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-                        isActive ? 'bg-blue-600/20 text-cyan-300' : 'text-slate-200 hover:bg-white/5'
+                      `flex items-center justify-between border-b border-white/[0.06] px-2 py-3.5 text-base font-medium transition-colors ${
+                        isActive ? 'text-[#FF5C16]' : 'text-white hover:text-[#FF5C16]'
                       }`
                     }
                   >
-                    {t(item.key)}
+                    <span>{t(item.key)}</span>
+                    <ArrowUpRight size={16} className="opacity-40" />
                   </NavLink>
                 ))}
 
                 {categories.length > 0 && (
-                  <div className="mt-2 border-t border-white/10 pt-3">
-                    <div className="px-4 pb-2 text-[11px] font-semibold uppercase tracking-wider text-cyan-400">
+                  <div className="pt-4">
+                    <div className="px-2 pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FF5C16]">
                       {t('nav.categories')}
                     </div>
-                    <div className="grid grid-cols-1 gap-1 px-2 min-[380px]:grid-cols-2">
+                    <div className="grid grid-cols-2 gap-1.5">
                       {categories.slice(0, 12).map((cat) => (
                         <Link
                           key={cat._id}
                           to={`/category/${cat.slug}`}
                           onClick={() => setMobileOpen(false)}
-                          className="rounded-lg px-3 py-2 text-xs text-slate-300 hover:bg-white/5 hover:text-white"
+                          className="border border-white/[0.07] bg-[#18181B]/60 px-3 py-2.5 text-xs text-[#B8BCC5] transition-colors hover:border-white/25 hover:text-white"
                         >
                           {cat.name}
                         </Link>
@@ -404,14 +433,14 @@ export default function Navbar() {
                   </div>
                 )}
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+                <div className="mt-5 flex flex-wrap items-center gap-2.5 pt-2">
                   <WhatsAppButton compact className="min-w-[140px] flex-1" />
                   <Link
                     to="/admin/login"
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-center text-xs font-semibold text-slate-300"
+                    className="rounded-full border border-white/15 bg-[#18181B] px-5 py-2.5 text-center text-xs font-semibold text-white"
                   >
-                    Admin
+                    {t('nav.admin')}
                   </Link>
                 </div>
               </div>
@@ -427,33 +456,33 @@ export default function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-start justify-center bg-[#02050d]/80 px-3 pt-16 backdrop-blur-md sm:px-4 sm:pt-28"
+            className="fixed inset-0 z-50 flex items-start justify-center bg-[#0A0A0B]/85 px-3 pt-16 backdrop-blur-md sm:px-4 sm:pt-24"
             onClick={() => setSearchOpen(false)}
           >
             <motion.div
-              initial={{ opacity: 0, y: -16, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.97 }}
-              transition={{ duration: 0.18 }}
+              initial={{ opacity: 0, y: -14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.16 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-[#081026]/95 shadow-2xl backdrop-blur-2xl"
+              className="w-full max-w-2xl overflow-hidden border border-white/15 bg-[#0A0A0B] shadow-studio"
             >
               <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
-                <Search size={19} className="shrink-0 text-cyan-400" />
+                <Search size={18} className="shrink-0 text-[#FF5C16]" />
                 <input
                   ref={searchInputRef}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleSearchKeyDown}
                   placeholder={t('nav.searchPlaceholder')}
-                  className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-slate-400 outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-[#B8BCC5]/60 outline-none"
                   aria-label="Instant product search"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
-                    className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                    className="p-1 text-[#B8BCC5] hover:text-white"
                     aria-label="Clear search"
                   >
                     <X size={16} />
@@ -461,18 +490,17 @@ export default function Navbar() {
                 )}
                 <button
                   type="submit"
-                  className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500"
+                  className="rounded-full bg-[#FF5C16] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#ff6d2e]"
                 >
                   {t('nav.searchBtn')}
                 </button>
               </form>
 
-              <div className="max-h-[380px] overflow-y-auto p-3">
+              <div className="max-h-[60vh] overflow-y-auto p-3">
                 {!query.trim() ? (
-                  <div className="space-y-3 p-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      <Sparkles size={13} className="text-cyan-400" />
-                      <span>{t('nav.popularCategories')}</span>
+                  <div className="p-2">
+                    <div className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B8BCC5]">
+                      {t('nav.popularCategories')}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {categories.slice(0, 8).map((cat) => (
@@ -480,7 +508,7 @@ export default function Navbar() {
                           key={cat._id}
                           to={`/category/${cat.slug}`}
                           onClick={() => setSearchOpen(false)}
-                          className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300 transition-colors hover:border-cyan-400/40 hover:text-white"
+                          className="rounded-full border border-white/15 bg-[#18181B] px-3.5 py-1.5 text-xs font-medium text-[#B8BCC5] transition-colors hover:border-[#FF5C16] hover:text-white"
                         >
                           {cat.name}
                         </Link>
@@ -489,66 +517,73 @@ export default function Navbar() {
                   </div>
                 ) : searching ? (
                   <div className="space-y-2 p-2">
-                    {[1, 2, 3].map((i) => (
-                      <div key={i} className="skeleton-shimmer h-14 rounded-xl" />
+                    {[1, 2, 3].map((n) => (
+                      <div key={n} className="skeleton-shimmer h-14 w-full" />
                     ))}
                   </div>
                 ) : results.length > 0 ? (
                   <div className="space-y-1">
-                    {results.map((item, idx) => (
-                      <Link
-                        key={item._id}
-                        to={`/products/${item._id}`}
-                        onClick={() => {
-                          setSearchOpen(false);
-                          setQuery('');
-                        }}
-                        className={`flex items-center gap-3.5 rounded-xl p-2.5 transition-colors ${
-                          idx === activeIndex ? 'bg-blue-600/25 border border-cyan-400/30' : 'hover:bg-white/5'
-                        }`}
-                      >
-                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-900 border border-white/10">
-                          {item.images?.[0]?.url ? (
-                            <img src={item.images[0].url} alt={item.name} className="h-full w-full object-cover" />
-                          ) : (
-                            <div className="grid h-full w-full place-items-center text-[10px] text-slate-500">RDS</div>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-semibold text-white">{item.name}</div>
-                          <div className="flex items-center gap-2 text-xs text-slate-400">
-                            <span>{item.category?.name || 'Hardware'}</span>
-                            {item.brand && <span>• {item.brand}</span>}
+                    {results.map((item, idx) => {
+                      const img = item.images?.[0]?.url;
+                      const isActive = idx === activeIndex;
+                      return (
+                        <button
+                          key={item._id}
+                          type="button"
+                          onClick={() => {
+                            navigate(`/products/${item._id}`);
+                            setSearchOpen(false);
+                            setQuery('');
+                          }}
+                          className={`flex w-full items-center gap-3 p-2.5 text-left transition-colors ${
+                            isActive ? 'bg-[#18181B]' : 'hover:bg-[#18181B]/70'
+                          }`}
+                        >
+                          <div className="h-12 w-12 shrink-0 overflow-hidden bg-[#18181B]">
+                            {img ? (
+                              <img src={img} alt={item.name} className="h-full w-full object-cover" />
+                            ) : (
+                              <div className="grid h-full w-full place-items-center text-xs text-[#B8BCC5]">
+                                —
+                              </div>
+                            )}
                           </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-sm font-bold text-cyan-300">
-                            ₹{Number(item.price).toLocaleString('en-IN')}
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-medium text-white">{item.name}</div>
+                            <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[#B8BCC5]">
+                              <span>{item.category?.name || 'Hardware'}</span>
+                              {item.brand && <span>· {item.brand}</span>}
+                            </div>
                           </div>
-                          <div
-                            className={`text-[10px] font-semibold ${
-                              item.stockQuantity > 0 ? 'text-emerald-400' : 'text-rose-400'
-                            }`}
-                          >
-                            {item.stockQuantity > 0 ? t('badge.inStock') : t('badge.outOfStock')}
+                          <div className="shrink-0 text-right">
+                            <div className="font-mono text-sm font-semibold text-white">
+                              ₹{Number(item.price).toLocaleString('en-IN')}
+                            </div>
+                            <div className={`text-[10px] font-medium ${item.stockQuantity > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                              {item.stockQuantity > 0 ? t('badge.inStock') : t('badge.outOfStock')}
+                            </div>
                           </div>
-                        </div>
-                      </Link>
-                    ))}
+                        </button>
+                      );
+                    })}
+
                     <button
                       type="button"
-                      onClick={handleSearchSubmit}
-                      className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-xs font-semibold text-cyan-300 hover:bg-white/10"
+                      onClick={() => {
+                        navigate(`/products?search=${encodeURIComponent(query.trim())}`);
+                        setSearchOpen(false);
+                      }}
+                      className="mt-2 flex w-full items-center justify-center gap-2 border-t border-white/10 py-3 text-xs font-semibold text-[#FF5C16] hover:text-white"
                     >
-                      {t('nav.viewAllResults', { query: query.trim() })}
+                      <span>{t('nav.viewAllResults', { query: query.trim() })}</span>
                     </button>
                   </div>
                 ) : (
                   <div className="py-10 text-center">
-                    <p className="text-sm font-medium text-slate-300">
+                    <p className="text-sm font-medium text-white">
                       {t('nav.noSearchResults', { query: query.trim() })}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">{t('nav.noSearchHint')}</p>
+                    <p className="mt-1 text-xs text-[#B8BCC5]">{t('nav.noSearchHint')}</p>
                   </div>
                 )}
               </div>

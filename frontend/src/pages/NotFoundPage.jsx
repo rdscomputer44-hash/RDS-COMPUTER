@@ -12,12 +12,12 @@ export default function NotFoundPage() {
   });
 
   return (
-    <main className="grid min-h-[75vh] place-items-center bg-[#040814] px-4 pt-24 pb-16 text-center">
-      <div className="glass-card max-w-md rounded-3xl p-10">
-        <span className="font-display text-7xl font-extrabold text-gradient-electric">404</span>
+    <main className="grid min-h-[75vh] place-items-center bg-[#0A0A0B] px-4 pt-24 pb-16 text-center">
+      <div className="max-w-md border border-white/10 bg-[#18181B]/60 p-10">
+        <span className="font-display text-7xl font-bold text-[#FF5C16]">404</span>
         <h1 className="mt-3 font-display text-2xl font-bold text-white">{t('notFound.title')}</h1>
-        <p className="mt-2 text-sm text-slate-400">{t('notFound.desc')}</p>
-        <Link to="/" className="btn-primary-tech mt-6">
+        <p className="mt-2 text-sm text-[#B8BCC5]">{t('notFound.desc')}</p>
+        <Link to="/" className="btn-luxury mt-6">
           <ArrowLeft size={16} />
           <span>{t('notFound.btn')}</span>
         </Link>

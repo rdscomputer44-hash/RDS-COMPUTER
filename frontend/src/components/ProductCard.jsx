@@ -1,134 +1,74 @@
-import { useRef, useState } from 'react';
-import { ArrowUpRight, Image as ImageIcon, Sparkles, Tag } from 'lucide-react';
+import { ArrowUpRight, Image as ImageIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import WhatsAppButton from './WhatsAppButton.jsx';
 
 export default function ProductCard({ product }) {
   const { t } = useLanguage();
-  const cardRef = useRef(null);
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, hovering: false });
-
   const image = product.images?.[0]?.url;
   const inStock = product.stockQuantity > 0;
   const hasDiscount = product.originalPrice && Number(product.originalPrice) > Number(product.price);
-  const discountPct = hasDiscount
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
-
-  function handleMouseMove(e) {
-    if (
-      !cardRef.current ||
-      window.innerWidth < 1024 ||
-      window.matchMedia('(pointer: coarse)').matches
-    ) {
-      return;
-    }
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    const rotateY = (x - 0.5) * 11;
-    const rotateX = (0.5 - y) * 11;
-    setTilt({
-      rotateX,
-      rotateY,
-      glareX: x * 100,
-      glareY: y * 100,
-      hovering: true,
-    });
-  }
-
-  function handleMouseLeave() {
-    setTilt({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, hovering: false });
-  }
 
   return (
-    <article
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        transform: `perspective(1000px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) ${
-          tilt.hovering ? 'translateY(-6px)' : 'translateY(0px)'
-        }`,
-        transition: tilt.hovering ? 'transform 0.08s ease-out' : 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
-      }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#0e1935]/90 to-[#060c1d]/95 shadow-card backdrop-blur-xl will-change-transform hover:border-cyan-400/35 hover:shadow-glow"
-    >
-      {/* Dynamic Light Reflection Glare */}
-      <div
-        className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background: `radial-gradient(circle 240px at ${tilt.glareX}% ${tilt.glareY}%, rgba(56, 189, 248, 0.14), transparent 70%)`,
-        }}
-      />
-
-      {/* Image Container */}
-      <Link to={`/products/${product._id}`} className="relative block h-52 overflow-hidden bg-[#070f22]">
+    <article className="product-card-reveal group flex flex-col border border-white/10 bg-[#18181B]/45 transition-colors duration-300 hover:border-white/25 hover:bg-[#18181B]/80">
+      {/* Product Visual */}
+      <Link
+        to={`/products/${product._id}`}
+        className="relative block aspect-[4/3] overflow-hidden bg-[#121214] p-6"
+      >
         {image ? (
           <img
             src={image}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="grid h-full w-full place-items-center bg-gradient-to-br from-[#0b1530] to-[#050a18] text-slate-600">
-            <ImageIcon size={36} />
+          <div className="grid h-full w-full place-items-center text-[#B8BCC5]/30">
+            <ImageIcon size={34} />
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060c1d] via-transparent to-transparent opacity-60" />
+        {/* Top Metadata */}
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+          {product.featured ? (
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FF5C16]">
+              {t('badge.featured')}
+            </span>
+          ) : (
+            <span />
+          )}
 
-        {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-          {product.featured && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-[#040814]/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-cyan-300 backdrop-blur-md">
-              <Sparkles size={10} /> {t('badge.featured')}
-            </span>
-          )}
-          {hasDiscount && discountPct > 0 && (
-            <span className="rounded-full bg-blue-600/90 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
-              -{discountPct}%
-            </span>
-          )}
+          <span
+            className={`font-mono text-[10px] uppercase tracking-wider ${
+              inStock ? 'text-emerald-400' : 'text-rose-400'
+            }`}
+          >
+            {inStock ? t('badge.inStock') : t('badge.outOfStock')}
+          </span>
         </div>
-
-        <span
-          className={`absolute top-3 right-3 rounded-full border px-2.5 py-1 text-[10px] font-bold backdrop-blur-md ${
-            inStock
-              ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
-              : 'border-rose-400/30 bg-rose-500/15 text-rose-300'
-          }`}
-        >
-          {inStock ? t('badge.inStock') : t('badge.outOfStock')}
-        </span>
       </Link>
 
-      {/* Body */}
-      <div className="relative z-20 flex flex-1 flex-col p-4">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-cyan-400/90">
-          <Tag size={12} />
+      {/* Product Details */}
+      <div className="flex flex-1 flex-col border-t border-white/10 p-5">
+        <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#B8BCC5]/75">
           <span className="truncate">{product.category?.name || 'Hardware'}</span>
+          {product.brand && <span className="shrink-0">{product.brand}</span>}
         </div>
 
-        <Link to={`/products/${product._id}`} className="mt-2 block">
-          <h3 className="line-clamp-2 min-h-[2.75rem] font-display text-[15px] font-bold leading-snug text-white transition-colors group-hover:text-cyan-200 sm:text-base">
+        <Link to={`/products/${product._id}`} className="mt-2.5 block">
+          <h3 className="line-clamp-2 min-h-[2.75rem] font-display text-base font-semibold leading-snug text-white transition-colors group-hover:text-[#FF5C16]">
             {product.name}
           </h3>
         </Link>
 
-        {product.brand && (
-          <p className="mt-1 text-xs font-medium text-slate-400">{product.brand}</p>
-        )}
-
-        <div className="mt-auto pt-4">
-          <div className="flex items-baseline gap-2">
-            <strong className="font-display text-lg font-extrabold text-white sm:text-xl">
+        <div className="mt-auto pt-5">
+          <div className="flex items-baseline gap-2.5">
+            <strong className="font-mono text-lg font-semibold text-white">
               ₹{Number(product.price).toLocaleString('en-IN')}
             </strong>
             {hasDiscount && (
-              <del className="text-xs text-slate-500">
+              <del className="font-mono text-xs text-[#B8BCC5]/50">
                 ₹{Number(product.originalPrice).toLocaleString('en-IN')}
               </del>
             )}
@@ -136,26 +76,22 @@ export default function ProductCard({ product }) {
 
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative z-30 mt-3.5 flex items-center gap-2"
+            className="mt-4 flex items-center gap-2 border-t border-white/[0.08] pt-4"
           >
             {inStock ? (
               <WhatsAppButton product={product} compact className="flex-1" label={t('action.whatsapp')} />
             ) : (
-              <button
-                type="button"
-                disabled
-                className="inline-flex flex-1 cursor-not-allowed items-center justify-center rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300/80 opacity-80"
-              >
+              <span className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 py-2 text-xs font-medium text-[#B8BCC5]/60">
                 {t('badge.outOfStock')}
-              </button>
+              </span>
             )}
             <Link
               to={`/products/${product._id}`}
-              className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-slate-200 transition-all hover:border-cyan-400/40 hover:bg-cyan-500/10 hover:text-white"
+              className="inline-flex h-9 items-center justify-center gap-1 rounded-full border border-white/15 px-3.5 text-xs font-medium text-white transition-colors hover:border-[#FF5C16] hover:text-[#FF5C16]"
               aria-label={`View details for ${product.name}`}
             >
               <span>{t('action.view')}</span>
-              <ArrowUpRight size={15} />
+              <ArrowUpRight size={14} />
             </Link>
           </div>
         </div>

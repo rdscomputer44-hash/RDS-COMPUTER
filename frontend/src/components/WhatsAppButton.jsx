@@ -41,10 +41,10 @@ export default function WhatsAppButton({
     if (hideIfEmpty) return null;
     return (
       <span
-        className={`inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-400 ${className}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-[#18181B] px-4 py-2 text-xs font-medium text-[#B8BCC5] ${className}`}
         title="Configure WhatsApp number in Admin My Profile"
       >
-        <MessageCircle size={16} />
+        <MessageCircle size={15} />
         {text}
       </span>
     );
@@ -52,13 +52,13 @@ export default function WhatsAppButton({
 
   return (
     <a
-      className={`btn-whatsapp-tech ${compact ? '!px-3.5 !py-2 !text-xs' : ''} ${className}`}
+      className={`btn-whatsapp-luxury ${compact ? '!px-4 !py-2 !text-xs' : ''} ${className}`}
       href={url}
       target="_blank"
       rel="noreferrer"
       aria-label={product ? `Enquire about ${product.name} on WhatsApp` : `Contact ${storeName} on WhatsApp`}
     >
-      <MessageCircle size={compact ? 15 : 17} />
+      <MessageCircle size={compact ? 14 : 16} />
       <span>{text}</span>
     </a>
   );

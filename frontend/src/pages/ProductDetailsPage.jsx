@@ -61,12 +61,12 @@ export default function ProductDetailsPage() {
 
   if (error) {
     return (
-      <main className="min-h-[70vh] bg-[#040814] pt-28 pb-20">
+      <main className="min-h-[70vh] bg-[#0A0A0B] pt-28 pb-20">
         <div className="container-rds">
-          <div className="glass-card mx-auto max-w-lg rounded-2xl p-10 text-center">
+          <div className="mx-auto max-w-lg border border-white/10 bg-[#18181B]/60 p-10 text-center">
             <h1 className="font-display text-2xl font-bold text-white">{t('detail.unavailableTitle')}</h1>
-            <p className="mt-2 text-sm text-slate-400">{error}</p>
-            <Link to="/products" className="btn-primary-tech mt-6">
+            <p className="mt-2 text-sm text-[#B8BCC5]">{error}</p>
+            <Link to="/products" className="btn-luxury mt-6">
               {t('detail.back')}
             </Link>
           </div>
@@ -77,7 +77,7 @@ export default function ProductDetailsPage() {
 
   if (!product) {
     return (
-      <main className="min-h-[75vh] bg-[#040814] pt-28 pb-20">
+      <main className="min-h-[75vh] bg-[#0A0A0B] pt-28 pb-20">
         <div className="container-rds">
           <RdsBrandLoader label="Loading product specifications..." />
         </div>
@@ -89,18 +89,18 @@ export default function ProductDetailsPage() {
   const hasDiscount = product.originalPrice && Number(product.originalPrice) > Number(product.price);
 
   return (
-    <main className="min-h-[75vh] bg-[#040814] pt-28 pb-20">
+    <main className="min-h-[75vh] bg-[#0A0A0B] pt-28 pb-24">
       <div className="container-rds">
         <Link
           to="/products"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-300"
+          className="mb-8 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#B8BCC5] transition-colors hover:text-[#FF5C16]"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={14} />
           <span>{t('detail.back')}</span>
         </Link>
 
-        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-10">
-          {/* Interactive Gallery with Flipkart/Amazon-style Zoom */}
+        <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-start lg:gap-14">
+          {/* Interactive Macro Gallery */}
           <div className="min-w-0">
             <ProductImageZoom src={image} alt={product.name} />
 
@@ -111,42 +111,36 @@ export default function ProductDetailsPage() {
                     key={item.publicId || item.url || idx}
                     type="button"
                     onClick={() => setImage(item.url)}
-                    className={`h-16 w-16 overflow-hidden rounded-xl border p-1 transition-all ${
+                    className={`h-16 w-16 overflow-hidden border p-1 transition-colors ${
                       image === item.url
-                        ? 'border-cyan-400 bg-cyan-500/10 shadow-glow'
-                        : 'border-white/10 bg-white/5 opacity-70 hover:opacity-100'
+                        ? 'border-[#FF5C16] bg-[#18181B]'
+                        : 'border-white/10 bg-[#18181B]/40 opacity-65 hover:opacity-100'
                     }`}
                   >
-                    <img src={item.url} alt="" className="h-full w-full rounded-lg object-cover" />
+                    <img src={item.url} alt="" className="h-full w-full object-contain" />
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Product Details */}
-          <div className="glass-card min-w-0 rounded-3xl p-5 sm:p-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                {product.category?.name || 'Hardware'}
-              </span>
-              {product.brand && (
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300">
-                  {product.brand}
-                </span>
-              )}
+          {/* Editorial Specification Panel */}
+          <div className="min-w-0 border border-white/10 bg-[#18181B]/50 p-6 sm:p-10">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em]">
+              <span className="text-[#FF5C16]">{product.category?.name || 'Hardware'}</span>
+              {product.brand && <span className="text-[#B8BCC5]">/ {product.brand}</span>}
             </div>
 
-            <h1 className="mt-4 font-display text-2xl font-extrabold leading-tight text-white sm:text-3xl">
+            <h1 className="mt-3 font-display text-[clamp(1.65rem,2.8vw,2.5rem)] font-bold leading-tight tracking-[-0.025em] text-white">
               {product.name}
             </h1>
 
-            <div className="mt-5 flex flex-wrap items-baseline gap-3">
-              <span className="font-display text-3xl font-extrabold text-white sm:text-4xl">
+            <div className="mt-6 flex flex-wrap items-baseline gap-3 border-t border-white/10 pt-6">
+              <span className="font-mono text-3xl font-semibold text-white">
                 ₹{Number(product.price).toLocaleString('en-IN')}
               </span>
               {hasDiscount && (
-                <del className="text-base text-slate-500">
+                <del className="font-mono text-base text-[#B8BCC5]/50">
                   ₹{Number(product.originalPrice).toLocaleString('en-IN')}
                 </del>
               )}
@@ -154,10 +148,8 @@ export default function ProductDetailsPage() {
 
             <div className="mt-4">
               <span
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold ${
-                  inStock
-                    ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
-                    : 'border-rose-400/30 bg-rose-500/10 text-rose-300'
+                className={`inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider ${
+                  inStock ? 'text-emerald-400' : 'text-rose-400'
                 }`}
               >
                 {inStock ? <CheckCircle2 size={15} /> : <XCircle size={15} />}
@@ -168,34 +160,36 @@ export default function ProductDetailsPage() {
             </div>
 
             <div className="mt-6 border-t border-white/10 pt-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B8BCC5]">
                 {t('detail.heading')}
               </h2>
-              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-300">
+              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#B8BCC5]">
                 {product.description || t('detail.fallbackDesc')}
               </p>
             </div>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {inStock ? (
-                <WhatsAppButton product={product} className="w-full py-3.5 text-sm sm:flex-1" />
+                <WhatsAppButton product={product} className="w-full sm:w-auto" />
               ) : (
                 <button
                   type="button"
                   disabled
-                  className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-5 py-3.5 text-sm font-semibold text-rose-300 opacity-80 sm:flex-1"
+                  className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-full border border-white/10 px-6 py-3.5 text-sm font-medium text-[#B8BCC5]/60 sm:w-auto"
                 >
-                  <XCircle size={17} />
-                  <span>{t('badge.outOfStock')}</span>
+                  {t('badge.outOfStock')}
                 </button>
               )}
+              <Link to="/contact" className="btn-luxury-outline w-full sm:w-auto">
+                {t('nav.contact')}
+              </Link>
             </div>
 
-            <div className="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#050a18]/80 p-4">
-              <ShieldCheck size={22} className="shrink-0 text-cyan-400" />
-              <div className="text-xs">
+            <div className="mt-8 flex items-start gap-3 border-t border-white/10 pt-6 text-xs text-[#B8BCC5]">
+              <ShieldCheck size={17} className="mt-0.5 shrink-0 text-[#FF5C16]" />
+              <div>
                 <div className="font-semibold text-white">{t('detail.questionTitle')}</div>
-                <div className="mt-0.5 text-slate-400">{t('detail.questionDesc')}</div>
+                <p className="mt-0.5">{t('detail.questionDesc')}</p>
               </div>
             </div>
           </div>
@@ -203,16 +197,16 @@ export default function ProductDetailsPage() {
 
         {/* Related Products */}
         {related.length > 0 && (
-          <section className="mt-20">
-            <div className="mb-6">
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-400">
-                {t('detail.relatedEyebrow', { category: product.category?.name || '' })}
+          <section className="mt-20 border-t border-white/10 pt-14">
+            <div className="mb-8">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF5C16]">
+                {t('detail.relatedEyebrow', { category: product.category?.name || 'Hardware' })}
               </span>
-              <h2 className="mt-1 font-display text-2xl font-extrabold text-white">
+              <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
                 {t('detail.relatedTitle')}
               </h2>
             </div>
-            <ProductGrid products={related} loading={false} error="" />
+            <ProductGrid products={related} loading={false} />
           </section>
         )}
       </div>

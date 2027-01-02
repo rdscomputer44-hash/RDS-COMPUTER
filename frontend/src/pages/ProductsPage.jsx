@@ -33,7 +33,6 @@ export default function ProductsPage({ categorySlug }) {
       .catch((e) => setError(getErrorMessage(e)));
   }, []);
 
-  // Debounce live typing into URL search param
   useEffect(() => {
     const timer = setTimeout(() => {
       const trimmed = query.trim();
@@ -92,43 +91,44 @@ export default function ProductsPage({ categorySlug }) {
   }
 
   return (
-    <main className="min-h-[75vh] bg-[#040814] pt-28 pb-20">
+    <main className="min-h-[75vh] bg-[#0A0A0B] pt-28 pb-24">
       <div className="container-rds">
-        <div className="mb-8">
-          <span className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-400">
+        <div className="mb-10 border-b border-white/10 pb-8">
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FF5C16]">
             {t('products.eyebrow')}
           </span>
-          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
-            <h1 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-3">
+            <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] font-bold tracking-[-0.03em] text-white">
               {activeCategoryName}
             </h1>
             {!loading && (
-              <span className="text-xs font-medium text-slate-400">
+              <span className="font-mono text-xs text-[#B8BCC5]">
                 {t('products.showing', { shown: products.length, total })}
               </span>
             )}
           </div>
-          <p className="mt-2 max-w-2xl text-sm text-slate-400">
-            {t('products.subtitle')}
-          </p>
+          <p className="mt-2 max-w-2xl text-sm text-[#B8BCC5]">{t('products.subtitle')}</p>
         </div>
 
-        {/* Toolbar */}
-        <div className="glass-card mb-8 flex flex-col gap-3 rounded-2xl p-3 md:flex-row md:items-center">
-          <form onSubmit={handleSubmit} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-white/10 bg-[#050a18] px-3.5 py-2.5 focus-within:border-cyan-400/50">
-            <Search size={17} className="shrink-0 text-cyan-400" />
+        {/* Architectural Filter Bar */}
+        <div className="mb-10 flex flex-col gap-3 border border-white/10 bg-[#18181B]/50 p-3 md:flex-row md:items-center">
+          <form
+            onSubmit={handleSubmit}
+            className="flex min-w-0 flex-1 items-center gap-2.5 border border-white/10 bg-[#0A0A0B] px-3.5 py-2.5 focus-within:border-[#FF5C16]"
+          >
+            <Search size={16} className="shrink-0 text-[#FF5C16]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('products.searchPlaceholder')}
-              className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+              className="w-full bg-transparent text-sm text-white placeholder-[#B8BCC5]/50 outline-none"
               aria-label="Search products"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                className="p-1 text-[#B8BCC5] hover:text-white"
                 aria-label="Clear search"
               >
                 <X size={15} />
@@ -137,17 +137,19 @@ export default function ProductsPage({ categorySlug }) {
           </form>
 
           <div className="flex flex-col gap-3 min-[420px]:flex-row md:flex-nowrap">
-            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-[#050a18] px-3 py-2.5 text-slate-300 md:flex-initial">
-              <SlidersHorizontal size={15} className="shrink-0 text-cyan-400" />
+            <div className="flex min-w-0 flex-1 items-center gap-2 border border-white/10 bg-[#0A0A0B] px-3.5 py-2.5 text-[#B8BCC5] md:flex-initial">
+              <SlidersHorizontal size={14} className="shrink-0 text-[#FF5C16]" />
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 aria-label="Filter by category"
                 className="w-full bg-transparent text-xs font-medium text-white outline-none"
               >
-                <option value="" className="bg-[#070d1f]">{t('products.allCategories')}</option>
+                <option value="" className="bg-[#0A0A0B]">
+                  {t('products.allCategories')}
+                </option>
                 {categories.map((item) => (
-                  <option key={item._id} value={item.slug} className="bg-[#070d1f]">
+                  <option key={item._id} value={item.slug} className="bg-[#0A0A0B]">
                     {item.name}
                   </option>
                 ))}
@@ -158,11 +160,17 @@ export default function ProductsPage({ categorySlug }) {
               value={availability}
               onChange={(e) => setAvailability(e.target.value)}
               aria-label="Filter by availability"
-              className="flex-1 rounded-xl border border-white/10 bg-[#050a18] px-3 py-2.5 text-xs font-medium text-white outline-none sm:flex-initial"
+              className="flex-1 border border-white/10 bg-[#0A0A0B] px-3.5 py-2.5 text-xs font-medium text-white outline-none sm:flex-initial"
             >
-              <option value="" className="bg-[#070d1f]">{t('products.allItems')}</option>
-              <option value="available" className="bg-[#070d1f]">{t('badge.inStock')}</option>
-              <option value="out-of-stock" className="bg-[#070d1f]">{t('badge.outOfStock')}</option>
+              <option value="" className="bg-[#0A0A0B]">
+                {t('products.allItems')}
+              </option>
+              <option value="available" className="bg-[#0A0A0B]">
+                {t('badge.inStock')}
+              </option>
+              <option value="out-of-stock" className="bg-[#0A0A0B]">
+                {t('badge.outOfStock')}
+              </option>
             </select>
           </div>
         </div>
