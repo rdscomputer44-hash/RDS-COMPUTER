@@ -18,12 +18,12 @@ export const translations = {
     'nav.admin': 'Admin',
 
     // Hero
-    'hero.badge': 'WELCOME TO OUR SHOP',
-    'hero.titlePart1': 'YOUR TECHNOLOGY.',
-    'hero.titlePart2': 'YOUR FUTURE.',
+    'hero.badge': 'YOUR TRUSTED COMPUTER STORE',
+    'hero.titlePart1': 'Technology Made Simple.',
+    'hero.titlePart2': 'Everything You Need, All in One Place.',
     'hero.subtitle':
-      'Find great laptops, desktops, and accessories for home, school, gaming, and work.',
-    'hero.shopNow': 'Shop Now',
+      'Find quality laptops, desktops, printers, and computer accessories for your home, studies, and work.',
+    'hero.shopNow': 'Explore Products',
     'hero.viewCategories': 'View Categories',
     'hero.trust1': 'Original Products',
     'hero.trust2': 'Helpful Advice',

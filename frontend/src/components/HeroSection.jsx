@@ -235,13 +235,13 @@ export default function HeroSection({ heroProducts = [] }) {
             <span>{t('hero.badge')}</span>
           </div>
 
-          <h1 className="mt-4 font-display text-[clamp(2.15rem,9vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.04em] text-white sm:mt-5 sm:text-[clamp(2.5rem,5.4vw,4.75rem)]">
+          <h1 className="mt-4 font-display text-[clamp(1.9rem,7.2vw,3.5rem)] font-bold leading-[1.06] tracking-[-0.03em] text-white sm:mt-5 sm:text-[clamp(2.25rem,3.8vw,3.65rem)]">
             <span className="block overflow-hidden">
-              <span className="hero-line-inner block">TECHNOLOGY.</span>
+              <span className="hero-line-inner block">{t('hero.titlePart1')}</span>
             </span>
-            <span className="block overflow-hidden">
-              <span className="hero-line-inner block text-[#B8BCC5]">
-                BUILT FOR <span className="text-[#FF5C16]">YOU.</span>
+            <span className="mt-1.5 block overflow-hidden">
+              <span className="hero-line-inner block text-[#FF5C16]">
+                {t('hero.titlePart2')}
               </span>
             </span>
           </h1>
