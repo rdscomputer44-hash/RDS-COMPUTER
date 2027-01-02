@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
+import PwaStatusPrompts from './components/PwaManager.jsx';
 import { RdsBrandLoader } from './components/RdsLoader.jsx';
 import { BusinessProfileProvider } from './context/BusinessProfileContext.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
@@ -71,6 +72,7 @@ export default function App() {
       <LanguageProvider>
         <BusinessProfileProvider>
           <ScrollToTop />
+          <PwaStatusPrompts />
           <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route path="/" element={<StoreLayout><HomePage /></StoreLayout>} />

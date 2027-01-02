@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Check, ChevronDown, Languages, Menu, Search, X } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import Brand from './Brand.jsx';
+import { InstallAppButton } from './PwaManager.jsx';
 import WhatsAppButton from './WhatsAppButton.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { cachedGet, prefetchStoreData } from '../services/api.js';
@@ -300,6 +301,10 @@ export default function Navbar() {
             </button>
 
             <div className="hidden lg:block">
+              <InstallAppButton />
+            </div>
+
+            <div className="hidden lg:block">
               <WhatsAppButton compact />
             </div>
 
@@ -434,6 +439,7 @@ export default function Navbar() {
                 )}
 
                 <div className="mt-5 flex flex-wrap items-center gap-2.5 pt-2">
+                  <InstallAppButton className="min-w-[130px]" onAfterClick={() => setMobileOpen(false)} />
                   <WhatsAppButton compact className="min-w-[140px] flex-1" />
                   <Link
                     to="/admin/login"
