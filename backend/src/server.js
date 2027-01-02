@@ -57,7 +57,7 @@ app.use((req, res, next) => {
 });
 app.use('/api', requireTrustedOrigin(allowedOrigins));
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'ok', message: 'Server is running' });
+  res.status(200).json({ status: 'OK', message: 'RDS COMPUTER Backend is running' });
 });
 app.get('/api/business-profile', getPublicBusinessProfile);
 app.use('/api/products', productRoutes);
