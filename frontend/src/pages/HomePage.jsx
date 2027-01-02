@@ -40,6 +40,7 @@ export default function HomePage() {
 
   const [categories, setCategories] = useState([]);
   const [featured, setFeatured] = useState([]);
+  const [laptops, setLaptops] = useState([]);
   const [latest, setLatest] = useState([]);
   const [totalProducts, setTotalProducts] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -50,12 +51,14 @@ export default function HomePage() {
     Promise.all([
       cachedGet('/categories', {}, 0),
       cachedGet('/products', { featured: 'true', limit: 6 }, 0),
+      cachedGet('/products', { category: 'laptops', limit: 4 }, 0).catch(() => null),
       cachedGet('/products', { limit: 8 }, 0),
     ])
-      .then(([cats, featureRes, latestRes]) => {
+      .then(([cats, featureRes, laptopRes, latestRes]) => {
         if (!active) return;
         setCategories(Array.isArray(cats) ? cats : []);
         setFeatured(featureRes?.products || []);
+        setLaptops(laptopRes?.products || []);
         setLatest((latestRes?.products || []).slice(0, 4));
         setTotalProducts(latestRes?.total || 0);
       })
@@ -154,7 +157,15 @@ export default function HomePage() {
     return () => ctx.revert();
   }, [loading, featured.length, categories.length]);
 
-  const heroPool = featured.length > 0 ? featured : latest;
+  const isLaptopItem = (item) =>
+    /laptop/i.test(`${item?.category?.slug || ''} ${item?.category?.name || ''} ${item?.name || ''}`);
+  const catalogLaptops = [
+    ...laptops,
+    ...featured.filter(isLaptopItem),
+    ...latest.filter(isLaptopItem),
+  ].filter((item, index, arr) => item?._id && arr.findIndex((p) => p._id === item._id) === index);
+
+  const heroPool = catalogLaptops.length > 0 ? catalogLaptops : featured.length > 0 ? featured : latest;
   const discoveryProduct = featured[1] || featured[0] || latest[0] || null;
   const editorialShowcase = featured.slice(0, 3);
 

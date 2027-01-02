@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ZoomIn, ZoomOut } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Laptop360Viewer, { LAPTOP_360_FRAMES } from './Laptop360Viewer.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
-import { gsap, isDesktopFinePointer, prefersReducedMotion } from '../utils/gsapSetup.js';
+import { gsap, prefersReducedMotion } from '../utils/gsapSetup.js';
 
 const HeroStudioCanvas = lazy(() => import('./HeroStudioCanvas.jsx'));
 
@@ -15,12 +16,12 @@ export default function HeroSection({ heroProducts = [] }) {
   const productWrapRef = useRef(null);
   const backdropTextRef = useRef(null);
 
-  const [activeIdx, setActiveIdx] = useState(0);
   const [macroZoom, setMacroZoom] = useState(false);
 
-  const activeProduct = heroProducts[activeIdx] || null;
+  const activeProduct = heroProducts[0] || null;
   const heroImage = activeProduct?.images?.[0]?.url || HERO_FALLBACK_IMAGE;
-  const heroAlt = activeProduct?.name || 'RDS COMPUTER Showroom';
+  const heroAlt = activeProduct?.name || 'RDS COMPUTER Laptop Showroom';
+  const productAngles = LAPTOP_360_FRAMES;
 
   // GSAP Scene 1 — Hero Entrance & Scroll Parallax
   useEffect(() => {
@@ -63,42 +64,6 @@ export default function HeroSection({ heroProducts = [] }) {
     }, root);
 
     return () => ctx.revert();
-  }, []);
-
-  // Layer 5 — Smooth 2.5D pointer tilt on desktop
-  useEffect(() => {
-    const stage = stageRef.current;
-    const productEl = productWrapRef.current;
-    if (!stage || !productEl || !isDesktopFinePointer()) return undefined;
-
-    const rotX = gsap.quickTo(productEl, 'rotationX', { duration: 0.45, ease: 'power2.out' });
-    const rotY = gsap.quickTo(productEl, 'rotationY', { duration: 0.45, ease: 'power2.out' });
-    const moveX = gsap.quickTo(productEl, 'x', { duration: 0.45, ease: 'power2.out' });
-    const moveY = gsap.quickTo(productEl, 'y', { duration: 0.45, ease: 'power2.out' });
-
-    const onMove = (e) => {
-      const rect = stage.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      rotY(nx * 10);
-      rotX(-ny * 8);
-      moveX(nx * 14);
-      moveY(ny * 10);
-    };
-
-    const onLeave = () => {
-      rotX(0);
-      rotY(0);
-      moveX(0);
-      moveY(0);
-    };
-
-    stage.addEventListener('pointermove', onMove);
-    stage.addEventListener('pointerleave', onLeave);
-    return () => {
-      stage.removeEventListener('pointermove', onMove);
-      stage.removeEventListener('pointerleave', onLeave);
-    };
   }, []);
 
   return (
@@ -151,17 +116,13 @@ export default function HeroSection({ heroProducts = [] }) {
             ref={productWrapRef}
             className="relative z-10 w-full max-w-[600px] will-change-transform"
           >
-            <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden">
-              <img
-                src={heroImage}
-                alt={heroAlt}
-                fetchPriority="high"
-                className={`max-h-full max-w-full object-contain transition-transform duration-500 ease-out drop-shadow-[0_32px_48px_rgba(0,0,0,0.85)] ${
-                  macroZoom ? 'scale-125 cursor-zoom-out' : 'scale-100 cursor-zoom-in'
-                }`}
-                onClick={() => setMacroZoom((z) => !z)}
-              />
-            </div>
+            <Laptop360Viewer
+              frames={productAngles}
+              fallbackImage={heroImage}
+              alt={heroAlt}
+              macroZoom={macroZoom}
+              onToggleZoom={() => setMacroZoom((z) => !z)}
+            />
 
             {/* Realistic Ground Contact Shadow */}
             <div
@@ -205,26 +166,6 @@ export default function HeroSection({ heroProducts = [] }) {
                 )}
               </div>
             </div>
-
-            {/* Selector if multiple featured products exist */}
-            {heroProducts.length > 1 && (
-              <div className="mt-3 flex items-center gap-2">
-                {heroProducts.slice(0, 4).map((item, idx) => (
-                  <button
-                    key={item._id}
-                    type="button"
-                    onClick={() => {
-                      setActiveIdx(idx);
-                      setMacroZoom(false);
-                    }}
-                    aria-label={`Preview ${item.name}`}
-                    className={`h-1 flex-1 transition-colors duration-300 ${
-                      idx === activeIdx ? 'bg-[#FF5C16]' : 'bg-white/15 hover:bg-white/35'
-                    }`}
-                  />
-                ))}
-              </div>
-            )}
           </div>
         </div>
 
