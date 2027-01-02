@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 import { cachedGet, getErrorMessage } from '../services/api.js';
 import { useSEO } from '../utils/seo.js';
 
-export default function ProductsPage({ categorySlug }) {
+export default function ProductsPage({ categorySlug, newOnly = false }) {
   const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search') || '';
@@ -57,7 +57,13 @@ export default function ProductsPage({ categorySlug }) {
     cachedGet('/products', params, 0)
       .then((data) => {
         if (!active) return;
-        setProducts(data?.products || []);
+        const list = data?.products || [];
+        const sorted = newOnly
+          ? [...list].sort(
+              (a, b) => new Date(b?.createdAt || 0).getTime() - new Date(a?.createdAt || 0).getTime()
+            )
+          : list;
+        setProducts(sorted);
         setTotal(data?.total || 0);
         setError('');
       })
@@ -71,15 +77,19 @@ export default function ProductsPage({ categorySlug }) {
     return () => {
       active = false;
     };
-  }, [category, search, availability]);
+  }, [category, search, availability, newOnly]);
 
   const activeCategoryName = category
     ? categories.find((item) => item.slug === category)?.name || t('products.defaultTitle')
-    : t('products.defaultTitle');
+    : newOnly
+      ? t('home.newTitle')
+      : t('products.defaultTitle');
 
   useSEO({
     title: `${activeCategoryName} | RDS COMPUTER`,
-    description: `Browse ${activeCategoryName.toLowerCase()} at RDS COMPUTER. Real-time stock availability and direct WhatsApp enquiry.`,
+    description: newOnly
+      ? 'Explore the latest laptops, desktops, printers, and accessories just added at RDS COMPUTER.'
+      : `Browse ${activeCategoryName.toLowerCase()} at RDS COMPUTER. Real-time stock availability and direct WhatsApp enquiry.`,
   });
 
   function handleSubmit(event) {
@@ -95,7 +105,7 @@ export default function ProductsPage({ categorySlug }) {
       <div className="container-rds">
         <div className="mb-10 border-b border-white/10 pb-8">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FF5C16]">
-            {t('products.eyebrow')}
+            {newOnly ? t('home.newEyebrow') : t('products.eyebrow')}
           </span>
           <div className="mt-3 flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] font-bold tracking-[-0.03em] text-white">
@@ -107,7 +117,9 @@ export default function ProductsPage({ categorySlug }) {
               </span>
             )}
           </div>
-          <p className="mt-2 max-w-2xl text-sm text-[#B8BCC5]">{t('products.subtitle')}</p>
+          <p className="mt-2 max-w-2xl text-sm text-[#B8BCC5]">
+            {newOnly ? t('home.newSubtitle') : t('products.subtitle')}
+          </p>
         </div>
 
         {/* Architectural Filter Bar */}

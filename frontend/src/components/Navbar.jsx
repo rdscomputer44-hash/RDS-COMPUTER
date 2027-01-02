@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Check, ChevronDown, Languages, Menu, Search, X } from 'lucide-react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Brand from './Brand.jsx';
 import { InstallAppButton } from './PwaManager.jsx';
 import WhatsAppButton from './WhatsAppButton.jsx';
@@ -10,15 +10,18 @@ import { cachedGet, prefetchStoreData } from '../services/api.js';
 
 const navLinks = [
   { key: 'nav.home', to: '/' },
-  { key: 'nav.products', to: '/products' },
+  { key: 'nav.products', to: '/products', labelFallback: 'All Products' },
+  { key: 'home.newTitle', to: '/new-products', labelFallback: 'New Products' },
   { key: 'nav.about', to: '/about' },
   { key: 'nav.contact', to: '/contact' },
 ];
 
 export default function Navbar() {
   const { language, setLanguage, t } = useLanguage();
+  const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -30,6 +33,7 @@ export default function Navbar() {
 
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
+  const productsTimeoutRef = useRef(null);
   const catTimeoutRef = useRef(null);
   const langRef = useRef(null);
 
@@ -61,6 +65,7 @@ export default function Navbar() {
         setSearchOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
+        setProductsOpen(false);
         setCatOpen(false);
         setLangOpen(false);
         setMobileOpen(false);
@@ -163,24 +168,74 @@ export default function Navbar() {
               )}
             </NavLink>
 
-            <NavLink
-              to="/products"
-              onMouseEnter={prefetchStoreData}
-              className={({ isActive }) =>
-                `relative px-4 py-2 text-[13px] font-medium tracking-wide transition-colors ${
-                  isActive ? 'text-white' : 'text-[#B8BCC5] hover:text-white'
-                }`
-              }
+            {/* Products Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => {
+                clearTimeout(productsTimeoutRef.current);
+                prefetchStoreData();
+                setProductsOpen(true);
+              }}
+              onMouseLeave={() => {
+                productsTimeoutRef.current = setTimeout(() => setProductsOpen(false), 150);
+              }}
             >
-              {({ isActive }) => (
-                <>
-                  <span>{t('nav.products')}</span>
-                  {isActive && (
-                    <span className="absolute inset-x-4 bottom-0.5 h-[2px] bg-[#FF5C16]" />
-                  )}
-                </>
-              )}
-            </NavLink>
+              <button
+                type="button"
+                onClick={() => setProductsOpen((o) => !o)}
+                className={`relative inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium tracking-wide transition-colors ${
+                  pathname === '/products' || pathname === '/new-products'
+                    ? 'text-white'
+                    : 'text-[#B8BCC5] hover:text-white'
+                }`}
+                aria-expanded={productsOpen}
+              >
+                <span>{t('nav.products')}</span>
+                <ChevronDown size={14} className={`transition-transform duration-200 ${productsOpen ? 'rotate-180' : ''}`} />
+                {(pathname === '/products' || pathname === '/new-products') && (
+                  <span className="absolute inset-x-4 bottom-0.5 h-[2px] bg-[#FF5C16]" />
+                )}
+              </button>
+
+              <AnimatePresence>
+                {productsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.16 }}
+                    className="absolute left-0 top-full z-50 w-56 pt-2"
+                  >
+                    <div className="border border-white/15 bg-[#0A0A0B] p-2 shadow-studio">
+                      <Link
+                        to="/products"
+                        onClick={() => setProductsOpen(false)}
+                        className={`flex items-center justify-between px-3 py-2.5 text-xs font-medium transition-colors ${
+                          pathname === '/products'
+                            ? 'bg-[#18181B] text-[#FF5C16]'
+                            : 'text-[#B8BCC5] hover:bg-[#18181B] hover:text-white'
+                        }`}
+                      >
+                        <span>All Products</span>
+                        <ArrowUpRight size={12} className="shrink-0 opacity-50" />
+                      </Link>
+                      <Link
+                        to="/new-products"
+                        onClick={() => setProductsOpen(false)}
+                        className={`flex items-center justify-between px-3 py-2.5 text-xs font-medium transition-colors ${
+                          pathname === '/new-products'
+                            ? 'bg-[#18181B] text-[#FF5C16]'
+                            : 'text-[#B8BCC5] hover:bg-[#18181B] hover:text-white'
+                        }`}
+                      >
+                        <span>New Products</span>
+                        <ArrowUpRight size={12} className="shrink-0 opacity-50" />
+                      </Link>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             {/* Categories Dropdown */}
             <div
@@ -413,7 +468,7 @@ export default function Navbar() {
                       }`
                     }
                   >
-                    <span>{t(item.key)}</span>
+                    <span>{item.labelFallback || t(item.key)}</span>
                     <ArrowUpRight size={16} className="opacity-40" />
                   </NavLink>
                 ))}

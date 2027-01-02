@@ -77,6 +77,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<StoreLayout><HomePage /></StoreLayout>} />
               <Route path="/products" element={<StoreLayout><ProductsPage /></StoreLayout>} />
+              <Route path="/new-products" element={<StoreLayout><ProductsPage newOnly /></StoreLayout>} />
               <Route path="/products/:id" element={<StoreLayout><ProductDetailsPage /></StoreLayout>} />
               <Route path="/category/:categorySlug" element={<CategoryProductsRoute />} />
               <Route path="/about" element={<StoreLayout><AboutPage /></StoreLayout>} />

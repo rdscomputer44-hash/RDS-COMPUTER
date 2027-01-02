@@ -360,32 +360,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SCENE 4 — Latest Showroom Arrivals */}
-      <section className="latest-grid-section border-t border-white/10 bg-[#0A0A0B] py-20 sm:py-24">
-        <div className="container-rds">
-          <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FF5C16]">
-                03 / {t('home.newEyebrow')}
-              </span>
-              <h2 className="mt-3 font-display text-[clamp(1.85rem,3.4vw,2.75rem)] font-bold tracking-[-0.03em] text-white">
-                {t('home.newTitle')}
-              </h2>
-              <p className="mt-2 text-sm text-[#B8BCC5]">{t('home.newSubtitle')}</p>
-            </div>
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#B8BCC5] transition-colors hover:text-[#FF5C16]"
-            >
-              <span>{t('home.viewAll')}</span>
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-
-          <ProductGrid products={latest} loading={loading} error={error} skeletonCount={4} />
-        </div>
-      </section>
-
       {/* SCENE 5 — Shop Experience (Real Showroom Photographs) */}
       <section className="border-t border-white/10 bg-[#18181B] py-20 sm:py-28">
         <div className="container-rds">
