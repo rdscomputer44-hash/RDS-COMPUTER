@@ -18,9 +18,18 @@ export default function Laptop360Viewer({
   onToggleZoom,
 }) {
   const containerRef = useRef(null);
+  const imgRef = useRef(null);
+  const decodedCacheRef = useRef([]);
+  const frameIndexRef = useRef(0);
+  const rafRef = useRef(0);
+  const pendingFrameRef = useRef(null);
+
   const dragState = useRef({
-    dragging: false,
+    active: false,
+    lockedAxis: null, // null | 'x' | 'y'
+    pointerType: 'mouse',
     startX: 0,
+    startY: 0,
     startFrame: 0,
   });
 
@@ -28,12 +37,15 @@ export default function Laptop360Viewer({
   const [frameIndex, setFrameIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Preload all sequence frames so manual scrubbing is instant and flicker-free
+  // Preload and decode all sequence frames once, retaining decoded Image refs to prevent flicker
   useEffect(() => {
     let active = true;
     const candidates = Array.isArray(frames) ? frames.filter(Boolean) : [];
+    decodedCacheRef.current = [];
+
     if (candidates.length < 2) {
       setValidFrames([]);
+      frameIndexRef.current = 0;
       setFrameIndex(0);
       return undefined;
     }
@@ -43,52 +55,119 @@ export default function Laptop360Viewer({
         (src) =>
           new Promise((resolve) => {
             const img = new Image();
-            img.onload = () => resolve(src);
+            img.decoding = 'async';
+            img.onload = async () => {
+              try {
+                if (typeof img.decode === 'function') {
+                  await img.decode();
+                }
+              } catch {
+                // Ignore decode rejection; image is still usable once loaded
+              }
+              resolve({ src, img });
+            };
             img.onerror = () => resolve(null);
             img.src = src;
           })
       )
-    ).then((loaded) => {
+    ).then((results) => {
       if (!active) return;
-      const ok = loaded.filter(Boolean);
-      setValidFrames(ok.length >= 2 ? ok : []);
+      const loaded = results.filter(Boolean);
+      if (loaded.length >= 2) {
+        decodedCacheRef.current = loaded.map((item) => item.img);
+        setValidFrames(loaded.map((item) => item.src));
+      } else {
+        decodedCacheRef.current = [];
+        setValidFrames([]);
+      }
+      frameIndexRef.current = 0;
       setFrameIndex(0);
     });
 
     return () => {
       active = false;
+      decodedCacheRef.current = [];
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
     };
   }, [frames]);
 
   const has360Sequence = validFrames.length >= 2;
 
+  function applyFrameImmediate(nextIndex) {
+    if (nextIndex === frameIndexRef.current) return;
+    frameIndexRef.current = nextIndex;
+    pendingFrameRef.current = nextIndex;
+
+    if (rafRef.current) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const idx = pendingFrameRef.current;
+      if (idx === null || !validFrames[idx]) return;
+      if (imgRef.current && imgRef.current.getAttribute('src') !== validFrames[idx]) {
+        imgRef.current.src = validFrames[idx];
+      }
+      if (containerRef.current) {
+        containerRef.current.setAttribute('aria-valuenow', String(idx + 1));
+      }
+    });
+  }
+
   function handlePointerDown(e) {
     if (!has360Sequence) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
     e.currentTarget.setPointerCapture?.(e.pointerId);
     dragState.current = {
-      dragging: true,
+      active: true,
+      lockedAxis: e.pointerType === 'mouse' ? 'x' : null,
+      pointerType: e.pointerType || 'mouse',
       startX: e.clientX,
-      startFrame: frameIndex,
+      startY: e.clientY,
+      startFrame: frameIndexRef.current,
     };
     setIsDragging(true);
   }
 
   function handlePointerMove(e) {
-    if (!has360Sequence || !dragState.current.dragging) return;
+    const state = dragState.current;
+    if (!has360Sequence || !state.active) return;
+
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+
+    // On touch, lock axis after a small threshold so vertical page scroll stays natural
+    if (state.lockedAxis === null) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      state.lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      if (state.lockedAxis === 'y') {
+        state.active = false;
+        setIsDragging(false);
+        return;
+      }
+    }
+
+    if (state.lockedAxis !== 'x') return;
+
     const width = containerRef.current?.clientWidth || 360;
-    const deltaX = e.clientX - dragState.current.startX;
     const total = validFrames.length;
-    // Full container width drag = one full 360° rotation; stops at exact angle on release
-    const frameDelta = Math.round((deltaX / width) * total);
-    const next = (((dragState.current.startFrame + frameDelta) % total) + total) % total;
-    setFrameIndex(next);
+    // Controlled span (~1.15x container width or >= 14px/frame) prevents frame skipping on small drags
+    const dragSpan = Math.max(width * 1.15, total * 14);
+    const frameDelta = Math.round((dx / dragSpan) * total);
+    const next = (((state.startFrame + frameDelta) % total) + total) % total;
+
+    applyFrameImmediate(next);
   }
 
   function handlePointerEnd(e) {
-    if (!dragState.current.dragging) return;
+    if (!dragState.current.active && !isDragging) return;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
-    dragState.current.dragging = false;
+    dragState.current.active = false;
+    dragState.current.lockedAxis = null;
     setIsDragging(false);
+    setFrameIndex(frameIndexRef.current);
   }
 
   function handleKeyDown(e) {
@@ -96,10 +175,14 @@ export default function Laptop360Viewer({
     const total = validFrames.length;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      setFrameIndex((prev) => (prev + 1) % total);
+      const next = (frameIndexRef.current + 1) % total;
+      applyFrameImmediate(next);
+      setFrameIndex(next);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      setFrameIndex((prev) => (prev - 1 + total) % total);
+      const next = (frameIndexRef.current - 1 + total) % total;
+      applyFrameImmediate(next);
+      setFrameIndex(next);
     }
   }
 
@@ -130,12 +213,14 @@ export default function Laptop360Viewer({
     >
       {activeSrc ? (
         <img
+          ref={imgRef}
           src={activeSrc}
           alt={alt}
           fetchPriority="high"
+          decoding="async"
           draggable={false}
           onClick={!has360Sequence ? onToggleZoom : undefined}
-          className={`max-h-full max-w-full object-contain drop-shadow-[0_32px_48px_rgba(0,0,0,0.85)] ${
+          className={`max-h-full max-w-full object-contain will-change-contents drop-shadow-[0_32px_48px_rgba(0,0,0,0.85)] ${
             !has360Sequence
               ? `transition-transform duration-500 ease-out ${
                   macroZoom ? 'scale-125 cursor-zoom-out' : 'scale-100 cursor-zoom-in'
