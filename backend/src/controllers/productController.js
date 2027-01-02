@@ -1,3 +1,4 @@
+import { cleanupUnusedProductImages, extractPublicIds } from '../config/cloudinary.js';
 import { publicSupabase } from '../config/supabase.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { isUuid, mapProduct, throwDatabaseError } from '../utils/database.js';
@@ -164,7 +165,25 @@ export const updateProduct = asyncHandler(async (req, res) => {
     .maybeSingle();
   throwProductWriteError(error);
   if (!data) return res.status(404).json({ message: 'Product not found.' });
-  res.json(mapProduct(data));
+
+  const nextIds = new Set(extractPublicIds(data.images));
+  const removedIds = extractPublicIds(existing.images).filter((id) => !nextIds.has(id));
+  const imageCleanup = removedIds.length > 0
+    ? await cleanupUnusedProductImages({
+        adminSupabase: req.adminSupabase,
+        productId: req.params.id,
+        candidatePublicIds: removedIds
+      })
+    : null;
+
+  const response = mapProduct(data);
+  if (imageCleanup) {
+    response.imageCleanup = imageCleanup;
+    if (imageCleanup.failed.length > 0) {
+      response.imageCleanupWarning = 'Product updated, but some old Cloudinary images failed to delete.';
+    }
+  }
+  res.json(response);
 });
 
 export const deleteProduct = asyncHandler(async (req, res) => {
@@ -173,9 +192,21 @@ export const deleteProduct = asyncHandler(async (req, res) => {
     .from('products')
     .delete()
     .eq('id', req.params.id)
-    .select('id')
+    .select('id, images')
     .maybeSingle();
   throwDatabaseError(error);
   if (!data) return res.status(404).json({ message: 'Product not found.' });
-  res.json({ message: 'Product deleted.' });
+
+  const candidatePublicIds = extractPublicIds(data.images);
+  const imageCleanup = await cleanupUnusedProductImages({
+    adminSupabase: req.adminSupabase,
+    productId: req.params.id,
+    candidatePublicIds
+  });
+
+  const message = imageCleanup.failed.length > 0
+    ? 'Product deleted, but some Cloudinary images failed to clean up.'
+    : 'Product deleted.';
+
+  res.json({ message, imageCleanup });
 });
