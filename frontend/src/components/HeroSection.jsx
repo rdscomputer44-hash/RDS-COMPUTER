@@ -104,7 +104,7 @@ export default function HeroSection({ heroProducts = [] }) {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-[92vh] overflow-hidden bg-[#0A0A0B] pt-24 pb-14 sm:pt-28 sm:pb-20 lg:flex lg:min-h-screen lg:items-center"
+      className="relative min-h-[92vh] overflow-hidden bg-[#0A0A0B] pt-20 pb-12 sm:pt-28 sm:pb-20 lg:flex lg:min-h-screen lg:items-center"
     >
       {/* Layer 2 & 4 — Low-Key Three.js Studio Lighting Stage */}
       <Suspense
@@ -134,11 +134,11 @@ export default function HeroSection({ heroProducts = [] }) {
       </div>
 
       {/* Layer 1 — Full-Bleed Asymmetric Product Composition */}
-      <div className="container-rds relative z-10 grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
-        {/* Product Visual First on Mobile for Immediate Visual Impact */}
+      <div className="container-rds relative z-10 grid items-center gap-8 sm:gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
+        {/* Product Visual — Below Hero Content on Mobile, Right Column on Desktop */}
         <div
           ref={stageRef}
-          className="relative order-1 flex flex-col items-center justify-center lg:order-2"
+          className="relative order-2 flex flex-col items-center justify-center lg:order-2"
           style={{ perspective: '1200px' }}
         >
           {/* Low-Key Warm Studio Spotlight & Contact Shadow */}
@@ -171,7 +171,7 @@ export default function HeroSection({ heroProducts = [] }) {
 
             {/* Layer 6 — Editorial Callout Strip (Real Catalog Metadata Only) */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF5C16]">
                   {activeProduct?.category?.name || 'SHOWROOM EDITION'}
                 </div>
@@ -180,7 +180,7 @@ export default function HeroSection({ heroProducts = [] }) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 {activeProduct && (
                   <span className="font-mono text-sm font-semibold text-[#F5F2EB]">
                     ₹{Number(activeProduct.price).toLocaleString('en-IN')}
@@ -228,14 +228,14 @@ export default function HeroSection({ heroProducts = [] }) {
           </div>
         </div>
 
-        {/* Left Editorial Column */}
-        <div className="order-2 min-w-0 max-w-xl lg:order-1">
+        {/* Left Editorial Column — First on Mobile, Left Column on Desktop */}
+        <div className="order-1 min-w-0 max-w-xl lg:order-1">
           <div className="hero-fade-in inline-flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#B8BCC5]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#FF5C16]" />
             <span>{t('hero.badge')}</span>
           </div>
 
-          <h1 className="mt-5 font-display text-[clamp(2.5rem,5.4vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.04em] text-white">
+          <h1 className="mt-4 font-display text-[clamp(2.15rem,9vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.04em] text-white sm:mt-5 sm:text-[clamp(2.5rem,5.4vw,4.75rem)]">
             <span className="block overflow-hidden">
               <span className="hero-line-inner block">TECHNOLOGY.</span>
             </span>
@@ -246,11 +246,11 @@ export default function HeroSection({ heroProducts = [] }) {
             </span>
           </h1>
 
-          <p className="hero-fade-in mt-6 max-w-md text-[clamp(0.95rem,1.25vw,1.1rem)] leading-relaxed text-[#B8BCC5]">
+          <p className="hero-fade-in mt-4 max-w-md text-[clamp(0.95rem,1.25vw,1.1rem)] leading-relaxed text-[#B8BCC5] sm:mt-6">
             {t('hero.subtitle')}
           </p>
 
-          <div className="hero-fade-in mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="hero-fade-in mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
             <Link to="/products" className="btn-luxury w-full sm:w-auto">
               <span>{t('hero.shopNow')}</span>
               <ArrowRight size={17} />
@@ -260,7 +260,7 @@ export default function HeroSection({ heroProducts = [] }) {
             </a>
           </div>
 
-          <div className="hero-fade-in mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
+          <div className="hero-fade-in mt-7 grid grid-cols-3 gap-3 border-t border-white/10 pt-5 sm:mt-10 sm:gap-4 sm:pt-6">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#FF5C16]">01</div>
               <div className="mt-1 text-xs font-medium text-white">{t('hero.trust1')}</div>
