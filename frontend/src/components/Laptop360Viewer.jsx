@@ -36,52 +36,65 @@ export default function Laptop360Viewer({
   const [validFrames, setValidFrames] = useState([]);
   const [frameIndex, setFrameIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [firstFrameLoaded, setFirstFrameLoaded] = useState(false);
 
-  // Preload and decode all sequence frames once, retaining decoded Image refs to prevent flicker
+  // Preload frame-01 immediately for instant initial display, then preload remaining frames
   useEffect(() => {
     let active = true;
     const candidates = Array.isArray(frames) ? frames.filter(Boolean) : [];
     decodedCacheRef.current = [];
+    setFirstFrameLoaded(false);
 
-    if (candidates.length < 2) {
+    if (candidates.length === 0) {
       setValidFrames([]);
       frameIndexRef.current = 0;
       setFrameIndex(0);
       return undefined;
     }
 
-    Promise.all(
-      candidates.map(
-        (src) =>
-          new Promise((resolve) => {
-            const img = new Image();
-            img.decoding = 'async';
-            img.onload = async () => {
-              try {
-                if (typeof img.decode === 'function') {
-                  await img.decode();
-                }
-              } catch {
-                // Ignore decode rejection; image is still usable once loaded
-              }
-              resolve({ src, img });
-            };
-            img.onerror = () => resolve(null);
-            img.src = src;
-          })
-      )
-    ).then((results) => {
+    const loadSingle = (src, highPriority = false) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = 'async';
+        if (highPriority) img.fetchPriority = 'high';
+        img.onload = async () => {
+          try {
+            if (typeof img.decode === 'function') {
+              await img.decode();
+            }
+          } catch {
+            // Ignore decode rejection; image is still usable once loaded
+          }
+          resolve({ src, img });
+        };
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+
+    loadSingle(candidates[0], true).then((firstResult) => {
       if (!active) return;
-      const loaded = results.filter(Boolean);
-      if (loaded.length >= 2) {
-        decodedCacheRef.current = loaded.map((item) => item.img);
-        setValidFrames(loaded.map((item) => item.src));
-      } else {
-        decodedCacheRef.current = [];
-        setValidFrames([]);
+      if (firstResult) {
+        decodedCacheRef.current = [firstResult.img];
+        setFirstFrameLoaded(true);
       }
-      frameIndexRef.current = 0;
-      setFrameIndex(0);
+
+      if (candidates.length < 2) {
+        setValidFrames([]);
+        return;
+      }
+
+      Promise.all(candidates.slice(1).map((src) => loadSingle(src, false))).then((rest) => {
+        if (!active) return;
+        const all = [firstResult, ...rest].filter(Boolean);
+        if (all.length >= 2) {
+          decodedCacheRef.current = all.map((item) => item.img);
+          setValidFrames(all.map((item) => item.src));
+        } else {
+          setValidFrames([]);
+        }
+        frameIndexRef.current = 0;
+        setFrameIndex(0);
+      });
     });
 
     return () => {
@@ -138,7 +151,6 @@ export default function Laptop360Viewer({
     const dx = e.clientX - state.startX;
     const dy = e.clientY - state.startY;
 
-    // On touch, lock axis after a small threshold so vertical page scroll stays natural
     if (state.lockedAxis === null) {
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
       state.lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
@@ -153,7 +165,6 @@ export default function Laptop360Viewer({
 
     const width = containerRef.current?.clientWidth || 360;
     const total = validFrames.length;
-    // Controlled span (~1.15x container width or >= 14px/frame) prevents frame skipping on small drags
     const dragSpan = Math.max(width * 1.15, total * 14);
     const frameDelta = Math.round((dx / dragSpan) * total);
     const next = (((state.startFrame + frameDelta) % total) + total) % total;
@@ -186,7 +197,9 @@ export default function Laptop360Viewer({
     }
   }
 
-  const activeSrc = has360Sequence ? validFrames[frameIndex] : fallbackImage;
+  // Always show frame-01 immediately when sequence is configured; never render a non-laptop fallback
+  const initialFrameSrc = Array.isArray(frames) && frames[0] ? frames[0] : fallbackImage;
+  const activeSrc = has360Sequence ? validFrames[frameIndex] : initialFrameSrc;
 
   return (
     <div
@@ -219,8 +232,11 @@ export default function Laptop360Viewer({
           fetchPriority="high"
           decoding="async"
           draggable={false}
+          onLoad={() => setFirstFrameLoaded(true)}
           onClick={!has360Sequence ? onToggleZoom : undefined}
-          className={`max-h-full max-w-full object-contain will-change-contents drop-shadow-[0_32px_48px_rgba(0,0,0,0.85)] ${
+          className={`max-h-full max-w-full object-contain will-change-contents drop-shadow-[0_32px_48px_rgba(0,0,0,0.85)] transition-opacity duration-300 ${
+            firstFrameLoaded || has360Sequence ? 'opacity-100' : 'opacity-0'
+          } ${
             !has360Sequence
               ? `transition-transform duration-500 ease-out ${
                   macroZoom ? 'scale-125 cursor-zoom-out' : 'scale-100 cursor-zoom-in'
@@ -229,9 +245,7 @@ export default function Laptop360Viewer({
           }`}
         />
       ) : (
-        <div className="grid h-full w-full place-items-center border border-white/10 bg-[#18181B]/40 font-mono text-xs uppercase tracking-widest text-[#B8BCC5]">
-          Laptop Showroom
-        </div>
+        <div className="h-full w-full bg-[#0A0A0B]" aria-hidden="true" />
       )}
 
       {has360Sequence && (

@@ -7,8 +7,6 @@ import { gsap, prefersReducedMotion } from '../utils/gsapSetup.js';
 
 const HeroStudioCanvas = lazy(() => import('./HeroStudioCanvas.jsx'));
 
-const HERO_FALLBACK_IMAGE = '/images/shop image 1.jpg';
-
 export default function HeroSection({ heroProducts = [] }) {
   const { t } = useLanguage();
   const sectionRef = useRef(null);
@@ -19,8 +17,8 @@ export default function HeroSection({ heroProducts = [] }) {
   const [macroZoom, setMacroZoom] = useState(false);
 
   const activeProduct = heroProducts[0] || null;
-  const heroImage = activeProduct?.images?.[0]?.url || HERO_FALLBACK_IMAGE;
-  const heroAlt = activeProduct?.name || 'RDS COMPUTER Laptop Showroom';
+  const heroImage = LAPTOP_360_FRAMES[0] || activeProduct?.images?.[0]?.url || null;
+  const heroAlt = activeProduct?.name || 'RDS COMPUTER Laptop';
   const productAngles = LAPTOP_360_FRAMES;
 
   // GSAP Scene 1 — Hero Entrance & Scroll Parallax
